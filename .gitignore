@@ -1,2 +1,23 @@
+<<<<<<< HEAD
 # system files
 .DS_Store
+=======
+# PlatformIO build directory
+.pio/
+
+# VS Code settings
+.vscode/
+
+# Compiled binaries and temporary files
+*.elf
+*.bin
+*.hex
+*.map
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Release artifacts
+releases/
+>>>>>>> e2ee47c79600a5b9557895bb1740364bf8c7ea31
