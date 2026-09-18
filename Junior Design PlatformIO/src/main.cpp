@@ -1,15 +1,15 @@
 #include <Arduino.h>
 #include <Adafruit_NeoPixel.h>
 
-#define LED_COUNT 1
+#define NUM_LEDS 1
 #define LED_PIN 38
-#define LED_BRIGHTNESS 16
+#define LED_BRIGHTNESS 32
 
 #define BUTTON_PIN 42
 
 void change_state();
 
-Adafruit_NeoPixel led(LED_COUNT, LED_PIN, NEO_GRB + NEO_KHZ800);
+Adafruit_NeoPixel led(NUM_LEDS, LED_PIN, NEO_GRB + NEO_KHZ800);
 
 enum State {S0, S1, S2, S3, S4, S5, S6, NUM_STATES};
 const uint32_t colors[NUM_STATES] = {
@@ -20,8 +20,8 @@ State current_state = S0;
 void setup()
 {
     led.begin();
-    led.show();
     led.setBrightness(LED_BRIGHTNESS);
+    led.show();
 
     pinMode(BUTTON_PIN, INPUT_PULLUP);
     attachInterrupt(BUTTON_PIN, change_state, FALLING);
@@ -31,7 +31,7 @@ void setup()
 
 void loop()
 {
-    led.setPixelColor(LED_COUNT, colors[current_state]);
+    led.setPixelColor(0, colors[current_state]);
     led.show();
 }
 
