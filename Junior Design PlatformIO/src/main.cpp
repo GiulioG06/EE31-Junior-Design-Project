@@ -1,5 +1,7 @@
 #include <Arduino.h>
 #include <Adafruit_NeoPixel.h>
+#include <WebSocketsClient.h>
+#include <esp32_secrets.h>
 
 #define NUM_LEDS 1
 #define LED_PIN 38
@@ -7,35 +9,158 @@
 
 #define BUTTON_PIN 42
 
+// Network Configuration
+// Update to tufts_eecs and network password
+// const char* WIFI_SSID = SECRET_SSID;
+// const char* WIFI_PASSWORD = SECRET_PASS;
+
+// const char* SERVER_IP = "10.5.9.24";  // IP of server ESP32
+// const uint16_t SERVER_PORT = 80;
+// const char* SERVER_PATH = "/ws";
+
+// const char* CLIENT_ID = "E40H1U59N3VT";
+
+// WebSocketsClient webSocket;
+
+// bool authenticated = false;
+// unsigned long last_send_time = 0;
+
+// //poll constantly for a websocket connection
+// void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
+// {
+//     switch (type)
+//     {
+//         case WStype_CONNECTED:
+//             Serial.println("Connected to WebSocket server");
+
+//             // First message must be an approved ID!
+//             webSocket.sendTXT(CLIENT_ID);
+//             break;
+
+//         case WStype_TEXT:
+//         {
+//             String message;
+
+//             for (size_t i = 0; i < length; i++)
+//             {
+//                 message += (char)payload[i];
+//             }
+
+//             Serial.print("Received: ");
+//             Serial.println(message);
+
+//             if (message.indexOf("\"authenticated\"") >= 0 &&
+//                 message.indexOf("\"ok\"") >= 0)
+//             {
+//                 authenticated = true;
+//                 Serial.println("Client authenticated");
+//             }
+
+//             if (message.indexOf("\"error\"") >= 0) 
+//             {
+//                 authenticated = false;
+//                 Serial.println("Authentication failed");
+//             }
+
+//             break;
+//         }
+
+//         case WStype_DISCONNECTED:
+//             authenticated = false;
+//             Serial.println("Disconnected");
+//             break;
+
+//         case WStype_ERROR:
+//             Serial.println("WebSocket error");
+//             break;
+
+//         default:
+//         break;
+//     }
+// }
+
 void change_state();
 
+// create LED instance for the built-in LED
 Adafruit_NeoPixel led(NUM_LEDS, LED_PIN, NEO_GRB + NEO_KHZ800);
 
+// we will probably incorporate the color array into a more comprehensive state
+// table as we add more complex state behaviors
 enum State {S0, S1, S2, S3, S4, S5, S6, NUM_STATES};
 const uint32_t colors[NUM_STATES] = {
-    0xff0000, 0xffa500, 0xffff00, 0x00ff00, 0x0000ff, 0x541388, 0x800080};
+    0xff0000, 0xff6700, 0xffc40c, 0x00ff00, 0x0000ff, 0x541388, 0xe0218a};
 
 State current_state = S0;
 
 void setup()
 {
+    Serial.begin(115200);
+
+    //WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+
+    // while (WiFi.status() != WL_CONNECTED) {
+    //     delay(500);
+    //     Serial.print(".");
+    // }
+
+    // Serial.println();
+    // Serial.println("Wi-Fi connected");
+
+    // webSocket.begin(
+    //     SERVER_IP,
+    //     SERVER_PORT,
+    //     SERVER_PATH
+    // );
+
+    // webSocket.onEvent(webSocketEvent);
+    // webSocket.setReconnectInterval(5000);
+    // webSocket.enableHeartbeat(15000, 3000, 2);
     led.begin();
     led.setBrightness(LED_BRIGHTNESS);
     led.show();
 
+    //LED setup
     pinMode(BUTTON_PIN, INPUT_PULLUP);
     attachInterrupt(BUTTON_PIN, change_state, FALLING);
-
+    
     current_state = S0;
 }
 
 void loop()
 {
+    //Poll for a websocket message
+    //webSocket.loop();
+
+    //If we recieve a request for a message, send a message
+    // if (authenticated && millis() - last_send_time >= 5000) 
+    // {
+    //     last_send_time = millis();
+    //     // what do you want to send?
+    //     char* my_message = (char*)"hi";
+    //     webSocket.sendTXT(my_message);
+    // }
+
+    Serial.println("serial test");
+    delay(1000);
+
     led.setPixelColor(0, colors[current_state]);
     led.show();
 }
 
+// state change interupt, off of the button
 void change_state()
 {
     current_state = (State)((current_state + 1) % NUM_STATES);
+}
+
+// state change ISR, change to state 0 after receiving websocket command
+void go_to_s0()
+{
+    current_state = S0;
+}
+
+// state change ISR, change to state 3 after receiving websocket command
+void go_to_s3()
+{
+    current_state = S3;
 }
