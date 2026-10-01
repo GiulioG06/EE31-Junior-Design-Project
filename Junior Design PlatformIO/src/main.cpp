@@ -25,14 +25,19 @@ const char* SERVER_IP = "10.5.9.24";  // IP of server ESP32
 const uint16_t SERVER_PORT = 80;
 const char* SERVER_PATH = "/ws";
 
-//transmitting client ID
-//const char* CLIENT_ID = "E40H1U59N3VT";
-//recieving client ID
-const char* CLIENT_ID = "SAMUELGOLDEY";
+//============================================================================//
+//=========================== WEBSOCKET SETUP ================================//
+//============================================================================//
 
 //is this the transmitting or recieveing bot?
 const bool transmitting = true;
 
+//transmitting ID
+//const char* CLIENT_ID = "E40H1U59N3VT";
+//recieving client ID
+const char* CLIENT_ID = "SAMUELGOLDEY";
+
+//state switch wrapper function
 void transmit_state_switch();
 
 WebSocketsClient webSocket;
@@ -40,12 +45,13 @@ WebSocketsClient webSocket;
 bool authenticated = false;
 unsigned long last_send_time = 0;
 
+//switches to state 0 and 3
 void go_to_s0();
 void go_to_s3();
 
 bool just_sent_s0 = true;
 
-//poll constantly for a websocket connection
+//poll constantly for a websocket message
 void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
 {
     switch (type)
@@ -110,6 +116,11 @@ void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
     }
 }
 
+//============================================================================//
+//============================================================================//
+//============================================================================//
+
+//add 1 to the state
 void change_state();
 
 // create LED instance for the built-in LED
