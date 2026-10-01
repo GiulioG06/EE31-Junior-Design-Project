@@ -7,7 +7,14 @@
 #define LED_PIN 38
 #define LED_BRIGHTNESS 32
 
-#define BUTTON_PIN 42
+//pin for GPIO interrupt to switch state
+#define BUTTON_PIN 47
+
+//messages to send and recieve
+const char * SEND_SWITCH_TO_0 = "send_switch_to_0";
+const char * SEND_SWITCH_TO_3  = "send_switch_to_3";
+const char * RECEIVE_SWITCH_TO_0 = "receive_switch_to_0";
+const char * RECEIVE_SWITCH_TO_3  = "receive_switch_to_3";
 
 // Network Configuration
 // Update to tufts_eecs and network password
@@ -18,7 +25,15 @@ const char* SERVER_IP = "10.5.9.24";  // IP of server ESP32
 const uint16_t SERVER_PORT = 80;
 const char* SERVER_PATH = "/ws";
 
-const char* CLIENT_ID = "E40H1U59N3VT";
+//transmitting client ID
+//const char* CLIENT_ID = "E40H1U59N3VT";
+//recieving client ID
+const char* CLIENT_ID = "SAMUELGOLDEY";
+
+//is this the transmitting or recieveing bot?
+const bool transmitting = true;
+
+void transmit_state_switch();
 
 WebSocketsClient webSocket;
 
@@ -67,6 +82,7 @@ void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
                 Serial.println("Authentication failed");
             }
 
+            //recieving ESP32 state switching cases
             if (message.indexOf("switch_to_state_3") >= 0) 
             {
                 go_to_s3();
@@ -147,22 +163,12 @@ void loop()
     //Poll for a websocket message
     webSocket.loop();
 
-    // If we receive a request for a message, send a message
-    if (authenticated && millis() - last_send_time >= 10000) 
-    {
-        last_send_time = millis();
-        // if we switched to s0 last time, switch to s3 and vice versa
-        if(just_sent_s0) {
-            just_sent_s0 = false;
-            char* my_message = (char*)"switch_to_state_3";
-            webSocket.sendTXT(my_message);
-        } else {
-            just_sent_s0 = true;
-            char* my_message = (char*)"switch_to_state_0";
-            webSocket.sendTXT(my_message);
-        }
+    //If we receive a request for a message, send a message
+    if(transmitting) {
+        transmit_state_switch();
     }
 
+    //update LED colors
     led.setPixelColor(0, colors[current_state]);
     led.show();
 }
@@ -183,4 +189,21 @@ void go_to_s0()
 void go_to_s3()
 {
     current_state = S3;
+}
+
+void transmit_state_switch() {
+        if (authenticated && millis() - last_send_time >= 10000) 
+    {
+        last_send_time = millis();
+        // if we switched to s0 last time, switch to s3 and vice versa
+        if(just_sent_s0) {
+            just_sent_s0 = false;
+            char* my_message = (char*)SEND_SWITCH_TO_3;
+            webSocket.sendTXT(my_message);
+        } else {
+            just_sent_s0 = true;
+            char* my_message = (char*)SEND_SWITCH_TO_0;
+            webSocket.sendTXT(my_message);
+        }
+    }
 }
