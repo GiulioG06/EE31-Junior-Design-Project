@@ -1,4 +1,5 @@
 #include "state.h"
+#include "motor.h"
 
 const char * SEND_SWITCH_TO_0 = "send_switch_to_0";
 const char * SEND_SWITCH_TO_3  = "send_switch_to_3";
@@ -21,7 +22,7 @@ const char * RECEIVE_SWITCH_TO_3  = "receive_switch_to_3";
 //============================================================================//
 
 //is this the transmitting or recieveing bot?
-const bool transmitting = true;
+const bool transmitting = false;
 
 //transmitting ID
 //const char* CLIENT_ID = "E40H1U59N3VT";
@@ -86,12 +87,12 @@ void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
             }
 
             //recieving ESP32 state switching cases
-            if (message.indexOf("switch_to_state_3") >= 0) 
+            if (message.indexOf("send_switch_to_3") >= 0) 
             {
                 go_to_s3();
             }
 
-            if (message.indexOf("switch_to_state_0") >= 0) 
+            if (message.indexOf("send_switch_to_0") >= 0) 
             {
                 go_to_s0();
             }
@@ -119,8 +120,6 @@ void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
 
 void state_setup()
 {
-    Serial.begin(115200);
-    while (!Serial);
 
     WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
 
@@ -177,12 +176,16 @@ void change_state()
 void go_to_s0()
 {
     current_state = S0;
+    Serial.println("in s0");
+    driveForward(75);
 }
 
 //state change ISR, change to state 3 after receiving websocket command
 void go_to_s3()
 {
     current_state = S3;
+    Serial.println("in s3");
+    driveBackward(75);
 }
 
 void transmit_state_switch() {

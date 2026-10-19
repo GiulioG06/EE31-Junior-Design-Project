@@ -3,7 +3,6 @@
 
 void motor_setup() {
   //Serial connection
-  Serial.begin(115200);
   configPinModes();
 }
 
@@ -36,16 +35,16 @@ void driveForward(int pwm){
   motorPinReset();
   analogWrite(EN34, pwm);
   analogWrite(EN12, pwm);
-  digitalWrite(a1, 1);
-  digitalWrite(a3, 1);
+  digitalWrite(a2, 1);
+  digitalWrite(a4, 1);
 }
 
 void driveBackward(int pwm){
   motorPinReset();
   analogWrite(EN34, pwm);
   analogWrite(EN12, pwm);
-  digitalWrite(a2, 1);
-  digitalWrite(a4, 1);
+  digitalWrite(a1, 1);
+  digitalWrite(a3, 1);
 }
 
 void driveSpin(int pwm, int dir){

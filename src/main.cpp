@@ -2,7 +2,20 @@
 #include "motor.h"
 
 
-void setup() {}
+void setup(){
+    // sets up serial connnection between for state machine and motor control
+    Serial.begin(115200);
+    while (!Serial);
+    
+    motor_setup();
+    state_setup();
 
-void loop() {}
+}
+
+void loop(){
+
+    state_loop();
+
+}
+
 
