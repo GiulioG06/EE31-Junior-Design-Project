@@ -7,8 +7,11 @@
 #define LED_PIN 38
 #define LED_BRIGHTNESS 32
 
-//pin for GPIO interrupt to switch state
+//pin for GPIO interrupt to switch state and button pins
 #define BUTTON_PIN 47
+#define LED_5V_PIN 4
+#define IR_SENSOR_5V_PIN 5
+#define COLLISION_SENSOR_VOUT_PIN 6
 
 //messages to send and recieve
 const char * SEND_SWITCH_TO_0 = "send_switch_to_0";
@@ -33,9 +36,9 @@ const char* SERVER_PATH = "/ws";
 const bool transmitting = true;
 
 //transmitting ID
-//const char* CLIENT_ID = "E40H1U59N3VT";
+const char* CLIENT_ID = "E40H1U59N3VT";
 //recieving client ID
-const char* CLIENT_ID = "SAMUELGOLDEY";
+//const char* CLIENT_ID = "SAMUELGOLDEY";
 
 //state switch wrapper function
 void transmit_state_switch();
@@ -50,6 +53,11 @@ void go_to_s0();
 void go_to_s3();
 
 bool just_sent_s0 = true;
+
+//timer for the ADC
+int last_sampled_sensor_pin = 0;
+
+int num_samples_to_average = 20;
 
 //poll constantly for a websocket message
 void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
@@ -89,12 +97,12 @@ void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
             }
 
             //recieving ESP32 state switching cases
-            if (message.indexOf("switch_to_state_3") >= 0) 
+            if (message.indexOf("send_switch_to_3") >= 0) 
             {
                 go_to_s3();
             }
 
-            if (message.indexOf("switch_to_state_0") >= 0) 
+            if (message.indexOf("send_switch_to_0") >= 0) 
             {
                 go_to_s0();
             }
@@ -134,6 +142,9 @@ const uint32_t colors[NUM_STATES] = {
 
 State current_state = S0;
 
+//read pin function declaration
+int read_collision_avoidance_pin();
+
 void setup()
 {
     Serial.begin(115200);
@@ -167,6 +178,15 @@ void setup()
     attachInterrupt(BUTTON_PIN, change_state, FALLING);
     
     current_state = S0;
+
+    //collision sensor setup
+    pinMode(LED_5V_PIN, OUTPUT);        //LED 5v supply
+    digitalWrite(LED_5V_PIN, 1);
+    pinMode(IR_SENSOR_5V_PIN, OUTPUT);  //Phototransistor 5V supply
+    digitalWrite(IR_SENSOR_5V_PIN, 1);
+    pinMode(COLLISION_SENSOR_VOUT_PIN, INPUT);  //Vout sensor input
+
+    //calibrate the sensor
 }
 
 void loop()
@@ -180,7 +200,18 @@ void loop()
     }
 
     //update LED colors
-    led.setPixelColor(0, colors[current_state]);
+    // led.setPixelColor(0, colors[current_state]);
+    // led.show();
+
+    //Read the averaged ADC value and print it
+    int new_adc_read = 4096 - read_collision_avoidance_pin();
+    Serial.println(new_adc_read);
+    if(new_adc_read >= 1000) {
+        Serial.println("Wall!");
+        led.setPixelColor(0, colors[0]);
+    } else {
+        led.setPixelColor(0, colors[3]);
+    }
     led.show();
 }
 
@@ -203,9 +234,8 @@ void go_to_s3()
 }
 
 void transmit_state_switch() {
-        if (authenticated && millis() - last_send_time >= 10000) 
+        if (authenticated && millis() - last_send_time >= 2000) 
     {
-        last_send_time = millis();
         // if we switched to s0 last time, switch to s3 and vice versa
         if(just_sent_s0) {
             just_sent_s0 = false;
@@ -216,5 +246,35 @@ void transmit_state_switch() {
             char* my_message = (char*)SEND_SWITCH_TO_0;
             webSocket.sendTXT(my_message);
         }
+        last_send_time = millis();
     }
 }
+
+
+//read the sensor pin every 20 milliseconds
+int read_collision_avoidance_pin() {
+    int adcReading_sum = 0;
+    //read the pin 20 times
+    for (int i = 0; i < num_samples_to_average; i++) {
+        adcReading_sum += analogRead(COLLISION_SENSOR_VOUT_PIN);
+    }
+    //calculate average reading and return
+    return(adcReading_sum / num_samples_to_average);
+    
+}
+
+// //read the sensor pin every 20 milliseconds
+// void read_collision_avoidance_pin() {
+//     int currTime = millis();
+//     if(currTime - last_sampled_sensor_pin >= 5) {
+        
+//         //get_average_ADC_reading();
+        
+//         int adcReading = analogRead(COLLISION_SENSOR_VOUT_PIN);
+//         Serial.print("ADC value: ");
+//         Serial.println(adcReading);
+
+//     //update time
+//         last_sampled_sensor_pin = currTime;
+//     }
+// }
