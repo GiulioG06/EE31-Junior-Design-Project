@@ -22,7 +22,8 @@ void motorPinReset();
 void driveBackward(int pwm);
 void driveForward(int pwm);
 void driveStop();
-void driveSpin(int pwm, int dir);
+void driveSpin(int pwm, bool dir);
+void spinAngle(bool dir, int angle);
 
 
 #endif

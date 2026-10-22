@@ -27,12 +27,17 @@ void motorPinReset(){
 }
 
 void driveStop(){
-  analogWrite(EN34, 0);
+  digitalWrite(a1, 0);
+  digitalWrite(a2, 0);
+  digitalWrite(a3, 0);
+  digitalWrite(a4, 0);
+
   analogWrite(EN12, 0);
+  analogWrite(EN34, 0);
 }
 
 void driveForward(int pwm){
-  motorPinReset();
+  // motorPinReset();
   analogWrite(EN34, pwm);
   analogWrite(EN12, pwm);
   digitalWrite(a2, 1);
@@ -40,19 +45,34 @@ void driveForward(int pwm){
 }
 
 void driveBackward(int pwm){
-  motorPinReset();
+  // motorPinReset();
   analogWrite(EN34, pwm);
   analogWrite(EN12, pwm);
   digitalWrite(a1, 1);
   digitalWrite(a3, 1);
 }
 
-void driveSpin(int pwm, int dir){
-  motorPinReset();
+void driveSpin(int pwm, bool dir){
+  // motorPinReset();
   analogWrite(EN34, pwm);
   analogWrite(EN12, pwm);
   digitalWrite(a2, dir);
   digitalWrite(a3, dir);
   digitalWrite(a1, !dir);
   digitalWrite(a4, !dir);
+}
+
+//true is left, false is right
+//angle is in degrees
+void spinAngle(bool dir, int angle){
+  const int COUNT = 0;
+  int i = 0;
+  if(angle == 90) while(i < COUNT){ driveSpin(150, dir); i++; }
+  else if(angle == 180) while(i < 2 * COUNT){ driveSpin(150, dir); i++; }
+  else{
+    int start = millis();
+    int end = angle * 100;
+    while((millis() - start) < end) driveSpin(255, dir);
+    driveStop();
+  }
 }

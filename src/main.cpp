@@ -9,13 +9,16 @@ void setup(){
     
     motor_setup();
     state_setup();
-
 }
 
 void loop(){
+    
+    //state_loop();
 
-    state_loop();
-
+    //turn one direction
+    spinAngle(true, 90);
+    driveStop();
+    delay(1000000);
 }
 
 
