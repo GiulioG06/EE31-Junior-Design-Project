@@ -224,12 +224,12 @@ void go_to_s4(){ current_state = S4;
 }
 void go_to_s5(){ current_state = S5; 
     Serial.println("received s5");
-    driveStop();
+    spinAngle(true, 90);
     
 }
 void go_to_s6(){ current_state = S6; 
     Serial.println("received s6");
-    driveStop();
+    spinAngle(false, 90);
 }
 
 
