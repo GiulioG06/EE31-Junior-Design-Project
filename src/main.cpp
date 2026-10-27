@@ -1,6 +1,6 @@
 #include <Arduino.h>
 
-#define BATTERY_PIN 34
+#define BATTERY_PIN 1
 
 const float RESISTOR1 = 22000; // 22k ohm
 const float RESISTOR2 = 10000; // 10k ohm
@@ -12,13 +12,9 @@ void setup() {
 }
 
 void loop() {
-
-  int sensorValue = analogRead(BATTERY_PIN);
-
+  float sensorValue = analogRead(BATTERY_PIN);
   float rawVoltage = (sensorValue / 4095) * 3.3; 
-
-  float batteryVoltage = rawVoltage * DIVIDER_RATIO;
-
+  float batteryVoltage = (rawVoltage * DIVIDER_RATIO) + 0.5;
   Serial.print("Battery Voltage: ");
   Serial.print(batteryVoltage);
   Serial.println(" V");
