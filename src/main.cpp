@@ -12,7 +12,7 @@
 
 #define LED_RED_PIN 15
 #define LED_BLUE_PIN 16
-#define VS_SENSOR_PIN 6
+#define VS_SENSOR_VOUT_PIN 6
 
 //messages to send and receive
 const char * SEND_SWITCH_TO_0 = "send_switch_to_0";
@@ -55,7 +55,9 @@ void go_to_s3();
 
 bool just_sent_s0 = true;
 
-int read_adc_pin(int pin);
+int get_adc_reading(int pin);
+
+int num_samples_to_average = 20;
 
 //poll constantly for a websocket message
 void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
@@ -173,6 +175,10 @@ void setup()
     attachInterrupt(BUTTON_PIN, change_state, FALLING);
     
     current_state = S0;
+
+    pinMode(LED_RED_PIN, OUTPUT);
+    pinMode(LED_RED_PIN, OUTPUT);
+    pinMode(VS_SENSOR_VOUT_PIN, INPUT);
 }
 
 void loop()
@@ -223,4 +229,15 @@ void transmit_state_switch() {
             webSocket.sendTXT(my_message);
         }
     }
+}
+
+int get_adc_reading(int pin)
+{
+    int adcReading_sum = 0;
+    //read the pin 20 times
+    for (int i = 0; i < num_samples_to_average; i++) {
+        adcReading_sum += analogRead(pin);
+    }
+    //calculate average reading and return
+    return(adcReading_sum / num_samples_to_average);
 }
