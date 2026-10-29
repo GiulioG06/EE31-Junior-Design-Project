@@ -10,7 +10,11 @@
 //pin for GPIO interrupt to switch state
 #define BUTTON_PIN 47
 
-//messages to send and recieve
+#define LED_RED_PIN 15
+#define LED_BLUE_PIN 16
+#define VS_SENSOR_PIN 6
+
+//messages to send and receive
 const char * SEND_SWITCH_TO_0 = "send_switch_to_0";
 const char * SEND_SWITCH_TO_3  = "send_switch_to_3";
 const char * RECEIVE_SWITCH_TO_0 = "receive_switch_to_0";
@@ -50,6 +54,8 @@ void go_to_s0();
 void go_to_s3();
 
 bool just_sent_s0 = true;
+
+int read_adc_pin(int pin);
 
 //poll constantly for a websocket message
 void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
