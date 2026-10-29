@@ -46,11 +46,12 @@ WebSocketsClient webSocket;
 //============================================================================//
 
 //transmitting ID
-// const char* CLIENT_ID = "E40H1U59N3VT";
-// const bool transmitting = true;
+const char* CLIENT_ID = "E40H1U59N3VT";
+const bool transmitting = true;
+
 //recieving client ID
-const char* CLIENT_ID = "SAMUELGOLDEY";
-const bool transmitting = false;
+// const char* CLIENT_ID = "SAMUELGOLDEY";
+// const bool transmitting = false;
 
 //============================================================================//
 //============================================================================//
