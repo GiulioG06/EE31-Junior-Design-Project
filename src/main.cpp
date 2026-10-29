@@ -177,7 +177,9 @@ void setup()
     current_state = S0;
 
     pinMode(LED_RED_PIN, OUTPUT);
-    pinMode(LED_RED_PIN, OUTPUT);
+    digitalWrite(LED_RED_PIN, 0);
+    pinMode(LED_BLUE_PIN, OUTPUT);
+    digitalWrite(LED_BLUE_PIN, 0);
     pinMode(VS_SENSOR_VOUT_PIN, INPUT);
 }
 
@@ -194,6 +196,17 @@ void loop()
     //update LED colors
     led.setPixelColor(0, colors[current_state]);
     led.show();
+
+    int red_reading = 0;
+    int blue_reading = 0;
+    int background_subtraction = get_adc_reading(VS_SENSOR_VOUT_PIN);
+
+    digitalWrite(LED_RED_PIN, 1);
+    red_reading = get_adc_reading(VS_SENSOR_VOUT_PIN) - background_subtraction;
+    digitalWrite(LED_RED_PIN, 0);
+    digitalWrite(LED_BLUE_PIN, 1);
+    blue_reading = get_adc_reading(VS_SENSOR_VOUT_PIN) - background_subtraction;
+    digitalWrite(LED_BLUE_PIN, 0);
 }
 
 // state change interupt, off of the button
