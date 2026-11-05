@@ -10,8 +10,8 @@
 //pin for GPIO interrupt to switch state
 #define BUTTON_PIN 47
 
-#define LED_RED_PIN 15
-#define LED_BLUE_PIN 16
+#define LED_RED_PIN 16
+#define LED_BLUE_PIN 17
 #define VS_SENSOR_VOUT_PIN 6
 
 //messages to send and receive
@@ -199,14 +199,24 @@ void loop()
 
     int red_reading = 0;
     int blue_reading = 0;
-    int background_subtraction = get_adc_reading(VS_SENSOR_VOUT_PIN);
+    delay(500);
+    int background_reading = get_adc_reading(VS_SENSOR_VOUT_PIN);
 
     digitalWrite(LED_RED_PIN, 1);
-    red_reading = get_adc_reading(VS_SENSOR_VOUT_PIN) - background_subtraction;
+    delay(500);
+    red_reading = get_adc_reading(VS_SENSOR_VOUT_PIN) - background_reading;
     digitalWrite(LED_RED_PIN, 0);
     digitalWrite(LED_BLUE_PIN, 1);
-    blue_reading = get_adc_reading(VS_SENSOR_VOUT_PIN) - background_subtraction;
+    delay(500);
+    blue_reading = get_adc_reading(VS_SENSOR_VOUT_PIN) - background_reading;
     digitalWrite(LED_BLUE_PIN, 0);
+
+    Serial.print("Background: ");
+    Serial.println(background_reading);
+    Serial.print("Red: ");
+    Serial.println(red_reading);
+    Serial.print("Blue: ");
+    Serial.println(blue_reading);
 }
 
 // state change interupt, off of the button
