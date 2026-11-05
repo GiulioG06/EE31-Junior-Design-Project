@@ -2,6 +2,7 @@
 
 #define BATTERY_PIN 1
 #define lowBatteryPin 45
+#define voltageLimit 5
 
 const float RESISTOR1 = 22000; // 22k ohm
 const float RESISTOR2 = 10000; // 10k ohm
@@ -22,8 +23,8 @@ void loop() {
   Serial.print("Battery Voltage: ");
   Serial.print(batteryVoltage);
   Serial.println(" V");
-  if(batteryVoltage < 5) batteryIndicator = true;
-  while(batteryIndicator) digitalWrite(lowBatteryPin, 1);
+  if(batteryVoltage < voltageLimit) batteryIndicator = true;
+  if(batteryIndicator) digitalWrite(lowBatteryPin, 1);
 
   delay(1000);
 }
