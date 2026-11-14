@@ -30,6 +30,8 @@ void transmit_state_switch();
 void state_setup();
 void state_loop();
 
+void go_to_bot2state1();
+
 //state switch wrapper function
 void transmit_state_switch();
 

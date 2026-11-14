@@ -7,21 +7,11 @@ void setup(){
     Serial.begin(115200);
     // while (!Serial);
     motor_setup();
-    // state_setup();
-    driveForward(150);
-    pinMode(15, OUTPUT);
-
+    state_setup();
 }
 
 void loop(){
-     digitalWrite(15, 1);
-    // state_loop();
-    Serial.println("driving");
-    delay(1000);
-    digitalWrite(15, 0);
-    delay(1000);
-
-    
+    state_loop();
 }
 
 
