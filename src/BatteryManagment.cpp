@@ -7,6 +7,7 @@
 const float RESISTOR1 = 22000; // 22k ohm
 const float RESISTOR2 = 10000; // 10k ohm
 const float DIVIDER_RATIO = (RESISTOR1 + RESISTOR2) / RESISTOR2; // = 3.2
+int voltageLimit = 5;
 
 // set up input pin for DAC and output pin for low battery
 void batteryManagmentSetup() {

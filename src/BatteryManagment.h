@@ -3,7 +3,6 @@
 
 #define BATTERY_PIN 1
 #define lowBatteryPin 45
-#define voltageLimit 5
 
 
 void batteryManagmentSetup();
