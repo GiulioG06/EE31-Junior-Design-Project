@@ -10,9 +10,12 @@
 //pin for GPIO interrupt to switch state
 #define BUTTON_PIN 47
 
+//color sensor pin assignments
 #define LED_RED_PIN 16
 #define LED_BLUE_PIN 17
-#define VS_SENSOR_VOUT_PIN 6
+#define LED_GREEN_PIN 15
+#define VS_SENSOR_VOUT_PIN 7
+#define SENSOR_DELAY 50
 
 //messages to send and receive
 const char * SEND_SWITCH_TO_0 = "send_switch_to_0";
@@ -176,40 +179,64 @@ void setup()
     
     current_state = S0;
 
+    //color sensor LED setup
     pinMode(LED_RED_PIN, OUTPUT);
     digitalWrite(LED_RED_PIN, 0);
     pinMode(LED_BLUE_PIN, OUTPUT);
     digitalWrite(LED_BLUE_PIN, 0);
+    pinMode(LED_GREEN_PIN, OUTPUT);
+    digitalWrite(LED_GREEN_PIN, 0);
     pinMode(VS_SENSOR_VOUT_PIN, INPUT);
 }
 
 void loop()
 {
-    //Poll for a websocket message
-    webSocket.loop();
+    // //Poll for a websocket message
+    // webSocket.loop();
 
-    //If we receive a request for a message, send a message
-    if(transmitting) {
-        transmit_state_switch();
-    }
+    // //If we receive a request for a message, send a message
+    // if(transmitting) {
+    //     transmit_state_switch();
+    // }
 
-    //update LED colors
-    led.setPixelColor(0, colors[current_state]);
-    led.show();
+    // //update LED colors
+    // led.setPixelColor(0, colors[current_state]);
+    // led.show();
 
+    //ADC values
     int red_reading = 0;
     int blue_reading = 0;
-    delay(500);
+    int green_reading = 0;
+    delay(SENSOR_DELAY);
     int background_reading = get_adc_reading(VS_SENSOR_VOUT_PIN);
 
     digitalWrite(LED_RED_PIN, 1);
-    delay(500);
+    delay(SENSOR_DELAY);
     red_reading = get_adc_reading(VS_SENSOR_VOUT_PIN) - background_reading;
     digitalWrite(LED_RED_PIN, 0);
     digitalWrite(LED_BLUE_PIN, 1);
-    delay(500);
+    delay(SENSOR_DELAY);
     blue_reading = get_adc_reading(VS_SENSOR_VOUT_PIN) - background_reading;
     digitalWrite(LED_BLUE_PIN, 0);
+    digitalWrite(LED_GREEN_PIN, 1);
+    delay(SENSOR_DELAY);
+    green_reading = get_adc_reading(VS_SENSOR_VOUT_PIN) - background_reading;
+    digitalWrite(LED_GREEN_PIN, 0);
+
+
+    //get decision function - TODO: wrap in function
+    char colorUnder = 'n';
+    if(blue_reading > 600) {
+        colorUnder = 'u';
+    } else if ((red_reading > 1000) && (green_reading > 300)){
+        colorUnder = 'y';
+    } else if (red_reading > 400) {
+        colorUnder = 'r';
+    } else {
+        colorUnder = 'b';
+    }
+
+    Serial.println(colorUnder);
 
     Serial.print("Background: ");
     Serial.println(background_reading);
@@ -217,6 +244,8 @@ void loop()
     Serial.println(red_reading);
     Serial.print("Blue: ");
     Serial.println(blue_reading);
+    Serial.print("Green: ");
+    Serial.println(green_reading);
 }
 
 // state change interupt, off of the button
