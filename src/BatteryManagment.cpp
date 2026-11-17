@@ -2,6 +2,7 @@
 
 #include "BatteryManagment.h"
 
+
 // constants for voltage dividor calculations
 const float RESISTOR1 = 22000; // 22k ohm
 const float RESISTOR2 = 10000; // 10k ohm
