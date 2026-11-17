@@ -8,6 +8,7 @@ void setup(){
     // while (!Serial);
     motor_setup();
     state_setup();
+    // driveForward(150);
 }
 
 void loop(){

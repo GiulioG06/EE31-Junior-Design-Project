@@ -20,7 +20,7 @@
 // const char * SEND_SWITCH_TO_7  = "send_switch_to_7";
 // const char * RECEIVE_SWITCH_TO_7  = "receive_switch_to_7";
 
-const char * RECIEVE_state1 = "“indigo-forward”";
+const char * RECIEVE_state1 = "indigo-forward";
 const char * TRANSMIT_state2 = "bluesClues-forward";
 
 bool switchReady = false;
