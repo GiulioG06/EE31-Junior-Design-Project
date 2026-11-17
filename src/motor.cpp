@@ -40,7 +40,7 @@ void driveStop(){
 
 void driveForward(int pwm){
   // motorPinReset();
-  analogWrite(EN34, pwm);
+  analogWrite(EN34, pwm - 10);
   analogWrite(EN12, pwm);
   digitalWrite(a2, 1);
   digitalWrite(a4, 1);
