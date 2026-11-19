@@ -24,6 +24,7 @@ void loop(){
     Serial.print("Sensor 2: ");
     Serial.println(colors[1]);
 
+<<<<<<< HEAD
     if (colors[0] != lane_color)
     {
         driveSpin(100, true);
@@ -47,3 +48,7 @@ void loop(){
 }
 
 
+=======
+    
+}
+>>>>>>> 26d760bec5b494913fedf287adb31e95c2fe65ce
