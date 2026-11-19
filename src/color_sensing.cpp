@@ -15,7 +15,7 @@ void loop_color_sensing(String* colors)
         int led_readings[NUM_SENSOR_LEDS+1];
         read_sensor(ii, led_readings);
         colors[ii] = determine_color(led_readings);
-        // print_results(ii, led_readings, colors[ii]);
+        print_results(ii, led_readings, colors[ii]);
     }
 }
 

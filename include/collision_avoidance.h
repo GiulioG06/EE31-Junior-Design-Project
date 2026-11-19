@@ -7,11 +7,10 @@
 
 #include <Arduino.h>
 
-int last_sample_time = 0;
 const int NUM_SAMPLES_TO_AVG = 20;
 
 void setup_collision_avoidance();
 bool loop_collision_avoidance();
-int read_ir_sensor(int pin);
+int read_ir_sensor();
 
 #endif

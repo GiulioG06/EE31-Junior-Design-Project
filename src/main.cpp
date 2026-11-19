@@ -1,5 +1,6 @@
 #include "state.h"
 #include "motor.h"
+#include "collision_avoidance.h"
 #include "color_sensing.h"
 
 String lane_color = "Yellow";
@@ -9,46 +10,55 @@ void setup(){
     Serial.begin(115200);
     // while (!Serial);
     motor_setup();
+    setup_collision_avoidance();
     setup_color_sensing();
-    // state_setup();
-    //driveForward(150);
-    //pinMode(15, OUTPUT);
-
 }
 
 void loop(){
+    bool collision_detected = loop_collision_avoidance();
+
     String colors[NUM_SENSORS];
     loop_color_sensing(colors);
-    Serial.print("Sensor 1: ");
-    Serial.println(colors[0]);
-    Serial.print("Sensor 2: ");
-    Serial.println(colors[1]);
 
-<<<<<<< HEAD
-    if (colors[0] != lane_color)
+    // Serial.print("Sensor 1: ");
+    // Serial.println(colors[0]);
+    // Serial.print("Sensor 2: ");
+    // Serial.println(colors[1]);
+
+    if (collision_detected)
     {
-        driveSpin(100, true);
+        Serial.println("Collision detected!");
+        driveStop();
     }
-    else if (colors[1] != lane_color)
+    int motor_speed = 0;
+
+    // speed of correction should be slower for yellow bc it's a straight line
+    if (lane_color == "Yellow")
     {
-        driveSpin(100, false);
+        motor_speed = 85;
     }
     else
     {
-        driveForward(85);
+        motor_speed = 75;
     }
 
-    driveForward(85);
-    //digitalWrite(15, 1);
-    // state_loop();
-    //Serial.println("driving");
-    //delay(1000);
-    //digitalWrite(15, 0);
-    //delay(1000);
-}
+    if (colors[0] != lane_color) 
+    {
+        driveSpin(5, true);
+            driveForward(motor_speed);
+        Serial.println("turning left");
+    }
+    else if (colors[1] != lane_color)
+    {
+        driveSpin(5, false);
+        driveForward(motor_speed);
+        Serial.println("turning right");
+    }
+    else
+    {
+        driveForward(motor_speed);
+        Serial.println("going forward");
+    }
 
-
-=======
-    
+    delay(100);
 }
->>>>>>> 26d760bec5b494913fedf287adb31e95c2fe65ce
