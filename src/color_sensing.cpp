@@ -2,8 +2,6 @@
 
 void setup_color_sensing()
 {
-    Serial.begin(115200);
-
     for (int ii = 0; ii < NUM_SENSORS; ii++)
     {
         setup_pins(ii);
@@ -54,9 +52,9 @@ void read_sensor(int sensor, int* led_readings)
 
 int read_adc(int pin)
 {
+    delay(SENSOR_DELAY);
     int adc_reading_sum = 0;
 
-    delay(SENSOR_DELAY);
     for (int i = 0; i < NUM_SAMPLES; i++) {
         adc_reading_sum += analogRead(pin);
     }
@@ -68,12 +66,11 @@ int read_adc(int pin)
 String determine_color(int* led_readings)
 {
     String color = "None";
-    int background_reading = led_readings[0];
     int red_reading = led_readings[1];
     int green_reading = led_readings[2];
     int blue_reading = led_readings[3];
 
-    if ((red_reading < 300) && (blue_reading > 700))
+    if ((red_reading < 300) && (green_reading > 700))
     {
         color = "Blue";
     }
