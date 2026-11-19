@@ -1,4 +1,4 @@
-#include <color_sensing.h>
+#include "color_sensing.h"
 
 void setup_color_sensing()
 {
@@ -8,14 +8,14 @@ void setup_color_sensing()
     }
 }
 
-void loop_color_sensing()
+void loop_color_sensing(String* colors)
 {
     for (int ii = 0; ii < NUM_SENSORS; ii++)
     {
-        int led_readings[NUM_LEDS+1];
+        int led_readings[NUM_SENSOR_LEDS+1];
         read_sensor(ii, led_readings);
-        String color = determine_color(led_readings);
-        print_results(ii, led_readings, color);
+        colors[ii] = determine_color(led_readings);
+        // print_results(ii, led_readings, colors[ii]);
     }
 }
 
@@ -25,7 +25,7 @@ void setup_pins(int sensor)
     int led_pin;
 
     pinMode(sensor_pin, INPUT);
-    for (int ii = 0; ii < NUM_LEDS; ii++)
+    for (int ii = 0; ii < NUM_SENSOR_LEDS; ii++)
     {
         led_pin = LED_PINS[sensor][ii];
         pinMode(led_pin, OUTPUT);
@@ -39,7 +39,7 @@ void read_sensor(int sensor, int* led_readings)
 
     led_readings[0] = read_adc(sensor_pin);
 
-    for (int ii = 0; ii < NUM_LEDS; ii++)
+    for (int ii = 0; ii < NUM_SENSOR_LEDS; ii++)
     {
         int led_pin = LED_PINS[sensor][ii];
         digitalWrite(led_pin, 1);
@@ -99,7 +99,7 @@ void print_results(int sensor, int* led_readings, String color_decision)
     Serial.print("Background: ");
     Serial.println(led_readings[0]);
 
-    for (int ii = 0; ii < NUM_LEDS; ii++)
+    for (int ii = 0; ii < NUM_SENSOR_LEDS; ii++)
     {
         Serial.print(LED_COLORS[ii]);
         Serial.print(": ");

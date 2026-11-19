@@ -18,25 +18,25 @@
 
 // adding delays between lighting changes and sensor measurements gives the
 // photodetector time to settle
-#define SENSOR_DELAY 50
+#define SENSOR_DELAY 25
 
 // take many samples and average them to reduce noise
 const int NUM_SAMPLES = 20;
 
 // for ease of switching between sensors
 const int NUM_SENSORS = 2;
-const int NUM_LEDS = 3;
+const int NUM_SENSOR_LEDS = 3;
 
 const int SENSOR_PINS[NUM_SENSORS] = {SENSOR1_VOUT_PIN, SENSOR2_VOUT_PIN};
-const int LED_PINS[NUM_SENSORS][NUM_LEDS] =
+const int LED_PINS[NUM_SENSORS][NUM_SENSOR_LEDS] =
 {
     {SENSOR1_LED_RED_PIN, SENSOR1_LED_GREEN_PIN, SENSOR1_LED_BLUE_PIN},
     {SENSOR2_LED_RED_PIN, SENSOR2_LED_GREEN_PIN, SENSOR2_LED_BLUE_PIN}
 };
-const String LED_COLORS[NUM_LEDS] = {"Red", "Green", "Blue"};
+const String LED_COLORS[NUM_SENSOR_LEDS] = {"Red", "Green", "Blue"};
 
 void setup_color_sensing();
-void loop_color_sensing();
+void loop_color_sensing(String* colors);
 void setup_pins(int sensor);
 void read_sensor(int sensor, int* led_readings);
 int read_adc(int pin);
