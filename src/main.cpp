@@ -2,6 +2,8 @@
 #include "motor.h"
 #include "collision_avoidance.h"
 #include "color_sensing.h"
+#include <Arduino.h>
+#include "BatteryManagment.h"
 
 String lane_color = "Yellow";
 
@@ -12,6 +14,7 @@ void setup(){
     motor_setup();
     setup_collision_avoidance();
     setup_color_sensing();
+    batteryManagmentSetup();
 }
 
 void loop(){
@@ -60,5 +63,8 @@ void loop(){
         Serial.println("going forward");
     }
 
+    readAndDisplayVoltage();
+
     delay(100);
+
 }
