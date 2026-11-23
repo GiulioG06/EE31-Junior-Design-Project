@@ -5,10 +5,9 @@
 void setup(){
     // sets up serial connnection between for state machine and motor control
     Serial.begin(115200);
-    // while (!Serial);
+    // while (!Serial); // unod this when connected to usb
     motor_setup();
     state_setup();
-    // driveForward(150);
 }
 
 void loop(){
