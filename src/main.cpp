@@ -1,70 +1,44 @@
-#include "state.h"
-#include "motor.h"
-#include "collision_avoidance.h"
-#include "color_sensing.h"
+// #include "goBeyond.h"
+
 #include <Arduino.h>
-#include "BatteryManagment.h"
+#include <Wire.h>
+#include <Adafruit_MPU6050.h>
+#include <Adafruit_Sensor.h>
 
-String lane_color = "Yellow";
+Adafruit_MPU6050 mpu;
 
-void setup(){
-    // sets up serial connnection between for state machine and motor control
+#define SDA_PIN 8
+#define SCL_PIN 9
+
+void setup() {
+    // instantaite SDA and SCL pins for I2C communication with MPU6050
+    Wire.begin(SDA_PIN, SCL_PIN);
     Serial.begin(115200);
-    // while (!Serial);
-    motor_setup();
-    setup_collision_avoidance();
-    setup_color_sensing();
-    batteryManagmentSetup();
+    while (!Serial);
+
+    // check MPU6050 connection
+    while(!mpu.begin()) {
+        Serial.println("Failed to find MPU6050 chip");
+        delay(1000);
+    }
+    Serial.println("MPU6050 Found!");
 }
 
-void loop(){
-    bool collision_detected = loop_collision_avoidance();
-
-    String colors[NUM_SENSORS];
-    loop_color_sensing(colors);
-
-    // Serial.print("Sensor 1: ");
-    // Serial.println(colors[0]);
-    // Serial.print("Sensor 2: ");
-    // Serial.println(colors[1]);
-
-    if (collision_detected)
-    {
-        Serial.println("Collision detected!");
-        driveStop();
-    }
-    int motor_speed = 0;
-
-    // speed of correction should be slower for yellow bc it's a straight line
-    if (lane_color == "Yellow")
-    {
-        motor_speed = 85;
-    }
-    else
-    {
-        motor_speed = 75;
-    }
-
-    if (colors[0] != lane_color) 
-    {
-        driveSpin(5, true);
-            driveForward(motor_speed);
-        Serial.println("turning left");
-    }
-    else if (colors[1] != lane_color)
-    {
-        driveSpin(5, false);
-        driveForward(motor_speed);
-        Serial.println("turning right");
-    }
-    else
-    {
-        driveForward(motor_speed);
-        Serial.println("going forward");
-    }
-
-    readAndDisplayVoltage();
-
+void loop() {
+    sensors_event_t a, g, temp;
+    mpu.getEvent(&a, &g, &temp);
+    Serial.print(">Accel X: ");
+    Serial.println(a.acceleration.x);
+    Serial.print(">Accel Y: ");
+    Serial.println(a.acceleration.y);
+    Serial.print(">Accel Z: ");
+    Serial.println(a.acceleration.z);
+    Serial.print(">Gyro X: ");
+    Serial.println(g.gyro.x);
+    Serial.print(">Gyro Y: ");
+    Serial.println(g.gyro.y);
+    Serial.print(">Gyro Z: ");
+    Serial.println(g.gyro.z);
+    Serial.println("________________________________");
     delay(100);
-
 }

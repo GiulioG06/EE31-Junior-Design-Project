@@ -1,7 +1,7 @@
 #ifndef MOTOR_H
 #define MOTOR_H
 
-#include <Arduino.h>
+#include "goBeyond.h"
 
 
 // defines for motor control pins

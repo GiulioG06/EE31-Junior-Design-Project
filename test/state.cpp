@@ -1,5 +1,5 @@
 #include "state.h"
-#include "motor.h"
+// #include "motor.h"
 
 const char * SEND_SWITCH_TO_0 = "send_switch_to_0";
 const char * RECEIVE_SWITCH_TO_0 = "receive_switch_to_0";
