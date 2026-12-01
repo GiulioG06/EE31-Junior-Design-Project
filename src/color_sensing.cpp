@@ -1,3 +1,16 @@
+/*
+ * color_sensing.cpp
+ * EE31 Junior Design Project
+ * 
+ * Implementations for functions in color_sensing.h
+ * Cleaned up on 12/1
+ *
+ * Authors: Brandon Douglas
+ *          Dorian Kodesch
+ *          Giulio Galloni
+ *          Owen Lawler
+ */
+
 #include "color_sensing.h"
 
 void setup_color_sensing()

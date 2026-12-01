@@ -1,3 +1,16 @@
+/*
+ * collision_avoidance.h
+ * EE31 Junior Design Project
+ * 
+ * Defines pins and functions needed for reading the collision avoidance sensor. 
+ * Cleaned up on 12/1
+ *
+ * Authors: Brandon Douglas
+ *          Dorian Kodesch
+ *          Giulio Galloni
+ *          Owen Lawler
+ */
+
 #ifndef COLLISION_AVOIDANCE_H
 #define COLLISION_AVOIDANCE_H
 
