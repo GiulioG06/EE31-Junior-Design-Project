@@ -22,9 +22,17 @@ void setup() {
         delay(1000);
     }
     Serial.println("MPU6050 Found!");
+
+    // Use Low-Pass Filter to block motor/wheel vibrations; 
+    // keep High-Pass disabled
+    mpu.setFilterBandwidth(MPU6050_BAND_21_HZ);
+    mpu.setHighPassFilter(MPU6050_HIGHPASS_DISABLE);
+    mpu.setGyroRange(MPU6050_RANGE_500_DEG);
 }
 
 void loop() {
+    
+
     sensors_event_t a, g, temp;
     mpu.getEvent(&a, &g, &temp);
     Serial.print(">Accel X: ");
@@ -39,6 +47,21 @@ void loop() {
     Serial.println(g.gyro.y);
     Serial.print(">Gyro Z: ");
     Serial.println(g.gyro.z);
+    Serial.println(abs(g.gyro.x));
+    Serial.println(abs(g.gyro.y));
+    Serial.println(abs(g.gyro.z));
+
+
+    if(abs(g.gyro.x) >= 0.05) Serial.println("Gyro X is greater than 0.05");
+    if(abs(g.gyro.y) >= 0.05) Serial.println("Gyro Y is greater than 0.05");
+    if(abs(g.gyro.z) >= 0.05) Serial.println("Gyro Z is greater than 0.05");
+
     Serial.println("________________________________");
     delay(100);
+
+}
+
+
+void detectDrift(){
+
 }

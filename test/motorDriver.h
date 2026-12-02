@@ -18,5 +18,14 @@ void motor_setup();
 void configPinModes();
 void driveStop();
 void driveForward(int pwm);
+void driveBackward(int pwm);
+
+void steerLeft(int pwm, int turn);
+void steerRight(int pwm, int turn);
+
+void turnLeft(int pwm, int angle);
+void turnRight(int pwm, int angle);
+
+
 
 #endif
