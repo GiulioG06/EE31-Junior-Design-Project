@@ -3,35 +3,49 @@
 
 #include <Arduino.h>
 #include <Adafruit_NeoPixel.h>
-#include <WebSocketsClient.h>
-#include <esp32_secrets.h>
 
-// // general declarations
+// include motor code here
 
+// use built-in RGB LED to indicate current state
+#define NUM_LEDS 1
+#define LED_PIN 38
+#define LED_BRIGHTNESS 32
 
-//     //pin for GPIO interrupt to switch state
-        #define BUTTON_PIN 47
-        #define NUM_LEDS 1
-        #define LED_PIN 38
-        #define LED_BRIGHTNESS 32
+#define NUM_STATES 7
 
+struct State;
+typedef void state_func(State *state);
 
-void webSocketEvent(WStype_t type, uint8_t* payload, size_t length);
-void change_state();
-//switches to state 0 and 3
-void go_to_s0();
-void go_to_s1();
-void go_to_s2();
-void go_to_s3();
-void go_to_s4();
-void go_to_s5();
-void go_to_s6();
-void transmit_state_switch();
-void state_setup();
-void state_loop();
+// state struct encodes next state, current state, 
+struct State
+{
+    state_func *nextState;
+    int currentState;
+    bool wallDetected;
+    String laneColor;
+};
 
-//state switch wrapper function
-void transmit_state_switch();
+state_func state0;
+state_func state1;
+state_func state2;
+state_func state3;
+state_func state4;
+state_func state5;
+state_func state6;
 
+state_func *state_functions[NUM_STATES] = {
+    state0, state1, state2, state3, state4, state5, state6};
+
+struct State state;
+
+const uint32_t colors[NUM_STATES] = {
+    0xff0000, 0xff6700, 0xffc40c, 0x00ff00, 0x0000ff, 0x541388, 0xe0218a};
+Adafruit_NeoPixel led(NUM_LEDS, LED_PIN, NEO_GRB + NEO_KHZ800);
+
+String wavyColor; // "red" or "blue"
+bool turnDirection;
+
+void turn_90(bool goLeft);
+void change_state(State *state);
 
 #endif
