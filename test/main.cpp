@@ -1,220 +1,147 @@
+// #include "goBeyond.h"
+
 #include <Arduino.h>
-#include <Adafruit_NeoPixel.h>
-#include <WebSocketsClient.h>
-#include <esp32_secrets.h>
+#include <Wire.h>
+#include <Adafruit_MPU6050.h>
+#include <Adafruit_Sensor.h>
 
-#define NUM_LEDS 1
-#define LED_PIN 38
-#define LED_BRIGHTNESS 32
+Adafruit_MPU6050 mpu;
 
-//pin for GPIO interrupt to switch state
-#define BUTTON_PIN 47
+#define SDA_PIN 8
+#define SCL_PIN 9
 
-//messages to send and recieve
-const char * SEND_SWITCH_TO_0 = "send_switch_to_0";
-const char * SEND_SWITCH_TO_3  = "send_switch_to_3";
-const char * RECEIVE_SWITCH_TO_0 = "receive_switch_to_0";
-const char * RECEIVE_SWITCH_TO_3  = "receive_switch_to_3";
+#include <cmath>
 
-// Network Configuration
-// Update to tufts_eecs and network password
-const char* WIFI_SSID = SECRET_SSID;
-const char* WIFI_PASSWORD = SECRET_PASS;
 
-const char* SERVER_IP = "10.5.9.24";  // IP of server ESP32
-const uint16_t SERVER_PORT = 80;
-const char* SERVER_PATH = "/ws";
 
-//============================================================================//
-//=========================== WEBSOCKET SETUP ================================//
-//============================================================================//
+class OrientationFilter {
+private:
+    float roll = 0.0f;
+    float pitch = 0.0f;
+    float yaw = 0.0f; 
+    float alpha; // Filter weight (typically 0.96 to 0.98)
+    bool initialized = false;
 
-//is this the transmitting or recieveing bot?
-const bool transmitting = true;
+public:
+    // alpha: closer to 1.0 trusts the gyro more (less noise, slower drift correction)
+    OrientationFilter(float filterAlpha = 0.98f) : alpha(filterAlpha) {}
 
-//transmitting ID
-//const char* CLIENT_ID = "E40H1U59N3VT";
-//recieving client ID
-const char* CLIENT_ID = "SAMUELGOLDEY";
+    // Inputs:
+    // ax, ay, az: Accelerometer readings (in g's or m/s^2 - units cancel out)
+    // gx, gy, gz: Gyroscope angular rates (in degrees/second, bias-subtracted)
+    // dt: Time elapsed since last update (in seconds)
+    void update(float ax, float ay, float az, float gx, float gy, float gz, float dt) {
+        // 1. Calculate static roll yaw, and pitch from accelerometer (in degrees)
+        const float radiansToDegrees = 57.2957795f;
+        float accelRoll  = std::atan2(ay, az) * radiansToDegrees;
+        float accelPitch = std::atan2(-ax, std::sqrt(ay * ay + az * az)) * radiansToDegrees;
+        float accelYaw = std::atan2(az, ax) * radiansToDegrees; 
 
-//state switch wrapper function
-void transmit_state_switch();
-
-WebSocketsClient webSocket;
-
-bool authenticated = false;
-unsigned long last_send_time = 0;
-
-//switches to state 0 and 3
-void go_to_s0();
-void go_to_s3();
-
-bool just_sent_s0 = true;
-
-//poll constantly for a websocket message
-void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
-{
-    switch (type)
-    {
-        case WStype_CONNECTED:
-            Serial.println("Connected to WebSocket server");
-
-            // First message must be an approved ID!
-            webSocket.sendTXT(CLIENT_ID);
-            break;
-
-        case WStype_TEXT:
-        {
-            String message;
-
-            for (size_t i = 0; i < length; i++)
-            {
-                message += (char)payload[i];
-            }
-
-            Serial.print("Received: ");
-            Serial.println(message);
-
-            if (message.indexOf("\"authenticated\"") >= 0 &&
-                message.indexOf("\"ok\"") >= 0)
-            {
-                authenticated = true;
-                Serial.println("Client authenticated");
-            }
-
-            if (message.indexOf("\"error\"") >= 0) 
-            {
-                authenticated = false;
-                Serial.println("Authentication failed");
-            }
-
-            //recieving ESP32 state switching cases
-            if (message.indexOf("switch_to_state_3") >= 0) 
-            {
-                go_to_s3();
-            }
-
-            if (message.indexOf("switch_to_state_0") >= 0) 
-            {
-                go_to_s0();
-            }
-
-            break;
+        // Initialize angle on first run so it doesn't slowly ramp up from 0
+        if (!initialized) {
+            roll = accelRoll;
+            pitch = accelPitch;
+            yaw = accelYaw;
+            initialized = true;
+            return;
         }
 
-        case WStype_DISCONNECTED:
-            authenticated = false;
-            Serial.println("Disconnected");
-            break;
-
-        case WStype_ERROR:
-            Serial.println("WebSocket error");
-            break;
-
-        default:
-        break;
+        // 2. Integrate gyroscope rates and blend with accelerometer (Complementary Filter)
+        roll  = alpha * (roll  + gx * dt) + (1.0f - alpha) * accelRoll;
+        pitch = alpha * (pitch + gy * dt) + (1.0f - alpha) * accelPitch;
+        yaw = alpha * (yaw + gz * dt) + (1.0f - alpha) * accelYaw;
     }
-}
 
-//============================================================================//
-//============================================================================//
-//============================================================================//
+    float getRoll() const { return roll; }
+    float getPitch() const { return pitch; }
+    float getYaw() const { return yaw; }
+};
 
-//add 1 to the state
-void change_state();
+OrientationFilter filter(0.98f);
+unsigned long lastTime = 0;
 
-// create LED instance for the built-in LED
-Adafruit_NeoPixel led(NUM_LEDS, LED_PIN, NEO_GRB + NEO_KHZ800);
+// Replace these with your stationary calibration offsets
+const float GYRO_X_OFFSET = 0.0f;
+const float GYRO_Y_OFFSET = 0.0f;
+const float GYRO_Z_OFFSET = 0.0f;
+constexpr float radsToDegrees = 57.2957795f;
 
-// we will probably incorporate the color array into a more comprehensive state
-// table as we add more complex state behaviors
-enum State {S0, S1, S2, S3, S4, S5, S6, NUM_STATES};
-const uint32_t colors[NUM_STATES] = {
-    0xff0000, 0xff6700, 0xffc40c, 0x00ff00, 0x0000ff, 0x541388, 0xe0218a};
-
-State current_state = S0;
-
-void setup()
-{
+void setup() {
+    // instantaite SDA and SCL pins for I2C communication with MPU6050
+    Wire.begin(SDA_PIN, SCL_PIN);
     Serial.begin(115200);
     while (!Serial);
 
-    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-
-    while (WiFi.status() != WL_CONNECTED) {
-        delay(500);
-        Serial.print(".");
+    // check MPU6050 connection
+    while(!mpu.begin()) {
+        Serial.println("Failed to find MPU6050 chip");
+        delay(1000);
     }
+    Serial.println("MPU6050 Found!");
 
-    Serial.println();
-    Serial.println("Wi-Fi connected");
+    // Use Low-Pass Filter to block motor/wheel vibrations; 
+    // keep High-Pass disabled
+    // mpu.setFilterBandwidth(MPU6050_BAND_21_HZ);
+    // mpu.setHighPassFilter(MPU6050_HIGHPASS_DISABLE);
+    // mpu.setGyroRange(MPU6050_RANGE_500_DEG);
 
-    webSocket.begin(
-        SERVER_IP,
-        SERVER_PORT,
-        SERVER_PATH
-    );
+    lastTime = micros();
+}
 
-    webSocket.onEvent(webSocketEvent);
-    webSocket.setReconnectInterval(5000);
-    webSocket.enableHeartbeat(15000, 3000, 2);
-    led.begin();
-    led.setBrightness(LED_BRIGHTNESS);
-    led.show();
-
-    //LED setup
-    pinMode(BUTTON_PIN, INPUT_PULLUP);
-    attachInterrupt(BUTTON_PIN, change_state, FALLING);
+void loop(){
     
-    current_state = S0;
+
+    sensors_event_t a, g, temp;
+    mpu.getEvent(&a, &g, &temp);
+    // Serial.print(">Accel X: ");
+    // Serial.println(a.acceleration.x);
+    // Serial.print(">Accel Y: ");
+    // Serial.println(a.acceleration.y);
+    // Serial.print(">Accel Z: ");
+    // Serial.println(a.acceleration.z);
+    Serial.print(">Gyro X: ");
+    Serial.println(g.gyro.x);
+    Serial.print(">Gyro Y: ");
+    Serial.println(g.gyro.y);
+    Serial.print(">Gyro Z: ");
+    Serial.println(g.gyro.z);
+    // Serial.println(abs(g.gyro.x));
+    // Serial.println(abs(g.gyro.y));
+    // Serial.println(abs(g.gyro.z));
+
+
+    // if(abs(g.gyro.x) >= 0.05) Serial.println("Gyro X is greater than 0.05");
+    // if(abs(g.gyro.y) >= 0.05) Serial.println("Gyro Y is greater than 0.05");
+    // if(abs(g.gyro.z) >= 0.05) Serial.println("Gyro Z is greater than 0.05");
+
+    Serial.println("________________________________");
+
+
+    unsigned long now = micros();
+    float dt = (now - lastTime) / 1000000.0f;
+    lastTime = now;
+
+    // 2. Read your sensor values (scaled to g's and deg/s)
+    float ax = a.acceleration.x, ay = a.acceleration.y, az = a.acceleration.z; // Replace with actual accel reads
+    float gx = g.gyro.x * radsToDegrees - GYRO_X_OFFSET;
+    float gy = g.gyro.y * radsToDegrees - GYRO_Y_OFFSET;
+    float gz = g.gyro.z * radsToDegrees - GYRO_Z_OFFSET;
+    // 3. Update filter
+    filter.update(ax, ay, az, gx, gy, gz, dt);
+
+    Serial.print(">Roll: ");
+    Serial.println(filter.getRoll());
+    Serial.print(">Pitch: ");
+    Serial.println(filter.getPitch());
+    Serial.print(">Yaw: ");
+    Serial.println(filter.getYaw());
+
+
+    delay(5);
 }
 
-void loop()
-{
-    //Poll for a websocket message
-    webSocket.loop();
 
-    //If we receive a request for a message, send a message
-    if(transmitting) {
-        transmit_state_switch();
-    }
 
-    //update LED colors
-    led.setPixelColor(0, colors[current_state]);
-    led.show();
-}
 
-// state change interupt, off of the button
-void change_state()
-{
-    current_state = (State)((current_state + 1) % NUM_STATES);
-}
+// setGyroRange
 
-//state change ISR, change to state 0 after receiving websocket command
-void go_to_s0()
-{
-    current_state = S0;
-}
-
-//state change ISR, change to state 3 after receiving websocket command
-void go_to_s3()
-{
-    current_state = S3;
-}
-
-void transmit_state_switch() {
-        if (authenticated && millis() - last_send_time >= 10000) 
-    {
-        last_send_time = millis();
-        // if we switched to s0 last time, switch to s3 and vice versa
-        if(just_sent_s0) {
-            just_sent_s0 = false;
-            char* my_message = (char*)SEND_SWITCH_TO_3;
-            webSocket.sendTXT(my_message);
-        } else {
-            just_sent_s0 = true;
-            char* my_message = (char*)SEND_SWITCH_TO_0;
-            webSocket.sendTXT(my_message);
-        }
-    }
-}
