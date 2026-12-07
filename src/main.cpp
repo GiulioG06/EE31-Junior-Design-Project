@@ -2,6 +2,25 @@
 #include <Adafruit_MPU6050.h>
 #include <Adafruit_Sensor.h>
 
+// Function declarations
+// void setup();
+// void loop();
+void calibrateGyro();
+void updateAngle();
+void driveStraight(unsigned long durationMs, float targetAngle);
+void turnToAngle(float targetAngle);
+void setMotors(int left, int right);
+void stopMotors();
+void motor_setup();
+void configPinModes();
+void motorPinReset();
+void driveStop();
+void driveForward(int pwm);
+void driveBackward(int pwm);
+void driveSpin(int pwm, bool dir);
+void steerLeft(int pwm, int diff);
+void steerRight(int pwm, int diff);
+
 Adafruit_MPU6050 mpu;
 
 // going to have to change gyroscope emasurement 
@@ -21,17 +40,17 @@ const float KP_TURN = 2.5;       // Turn deceleration strength
 const int BASE_SPEED = 160;      // Base PWM speed (0 - 255)
 
 // ---I2c Pins ---
-    #define SDA_PIN 8
-    #define SCL_PIN 9
+  #define SDA_PIN 8
+  #define SCL_PIN 9
 
 // defines for motor control pins
   // MOTOR 1
-  #define EN12 18  // enable first motor
-  #define a1 3  // forward driver
-  #define a2 8  // backward driver
+  #define EN12 6  // enable first motor
+  #define a1 4  // forward driver
+  #define a2 5  // backward driver
 
   // MOTOR 2
-  #define EN34 41  // enable second motor
+  #define EN34 1  // enable second motor
   #define a3 42     // forward driver
   #define a4 2     // backward driver
 
@@ -80,14 +99,21 @@ public:
 
 void setup() {
   Serial.begin(115200);
+  // while (!Serial);
+  Serial.println("Serial connected");
   Wire.begin(SDA_PIN, SCL_PIN); 
 
-  // Configure motor pins
+  // setting up motor pins
   motor_setup();
-  if (!mpu.begin()) {
+  driveStop();
+  Serial.println("Motor pins configured.");
+
+  // Configure motor pins
+  while(!mpu.begin()){
     Serial.println("Failed to find MPU6050!");
-    while (1) delay(10);
+    delay(1000);
   }
+  Serial.println("MPU6050 Found!");
 
   // Optimal settings for a ground robot
   mpu.setGyroRange(MPU6050_RANGE_250_DEG);
@@ -99,9 +125,12 @@ void setup() {
 
   // --- Example Run ---
   driveStraight(3000, 0.0); // Drive straight for 3 seconds at 0 degrees
-  turnToAngle(90.0);        // Turn 90 degrees
-  driveStraight(3000, 90.0);// Drive straight for 3 seconds along new heading
+  // turnToAngle(90.0);  
+  // turnToAngle(0.0);      // Turn 90 degrees
+  // driveStraight(3000, 90.0);// Drive straight for 3 seconds along new heading
   stopMotors();
+
+  // driveForward(100);
 }
 
 void loop() {
@@ -159,6 +188,8 @@ void driveStraight(unsigned long durationMs, float targetAngle) {
     setMotors(leftSpeed, rightSpeed);
     delay(5);
   }
+  stopMotors();
+  Serial.println("Drive complete. Final angle: " + String(currentAngle));
 }
 
 // --- 4. Turn Accurately to Target Angle ---
@@ -183,6 +214,7 @@ void turnToAngle(float targetAngle) {
     }
     delay(5);
   }
+  Serial.println("Turn complete. Final angle: " + String(currentAngle));
   stopMotors();
   delay(200); // Brief pause to let chassis settle
 }
