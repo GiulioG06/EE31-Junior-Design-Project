@@ -18,14 +18,14 @@
 
 // Define which ESP32 pins we use for motor control
 // MOTOR 1
-#define EN12 18  // Enable first motor
-#define a1 3  // Forward driver
-#define a2 8  // Backward driver
+constexpr int EN12 = 6;  // enable first motor
+constexpr int a1 = 4;  // forward driver
+constexpr int a2 = 5;  // backward driver
 
 // MOTOR 2
-#define EN34 41  // Enable second motor
-#define a3 42     // Forward driver
-#define a4 2     // Backward driver
+constexpr int EN34 = 1;  // enable second motor
+constexpr int a3 = 42;     // forward driver
+constexpr int a4 = 2;     // backward driver
 
 // Movement functions
 void motor_setup();

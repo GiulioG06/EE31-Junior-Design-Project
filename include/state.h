@@ -3,9 +3,8 @@
 
 #include <Arduino.h>
 #include <Adafruit_NeoPixel.h>
-
-#include "motor.h"
-#include "lane_following.h"
+#include <WebSocketsClient.h>
+#include <esp32_secrets.h>
 
 // use built-in RGB LED to indicate current state
 #define NUM_LEDS 1
@@ -13,6 +12,13 @@
 #define LED_BRIGHTNESS 32
 
 #define NUM_STATES 7
+
+#define BOT1_SWITCH_TO_5 "bot2-red-lane-found"
+#define BOT2_SWITCH_TO_0 "bot1-blue-lane-found"
+#define BOT2_SWITCH_TO_6 "bot1-returned"
+
+#define BOT1_ACK "bot1-ack"
+#define BOT2_ACK "bot2-ack"
 
 struct State;
 typedef void state_func(State *state);
@@ -39,23 +45,11 @@ state_func state4;
 state_func state5;
 state_func state6;
 
-state_func *state_functions[NUM_STATES] = {
-    state0, state1, state2, state3, state4, state5, state6};
-
-struct State state;
-
-bool isPartnerDemo;
-int botNum;
-
 const uint32_t colors[NUM_STATES] = {
     0xff0000, 0xff6700, 0xffc40c, 0x00ff00, 0x0000ff, 0x541388, 0xe0218a};
-Adafruit_NeoPixel led(NUM_LEDS, LED_PIN, NEO_GRB + NEO_KHZ800);
 
-String wavyColor; // "red" or "blue"
-bool isLeft;
-
-void setup_state();
-void loop_state();
+void setup_state(State *state);
+void loop_state(State *state);
 void change_state(State *state);
 
 #endif

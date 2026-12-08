@@ -1,5 +1,32 @@
 #include "state.h"
-#include "websockets.h"
+#include "motor.h"
+#include "lane_following.h"
+
+Adafruit_NeoPixel led(NUM_LEDS, LED_PIN, NEO_GRB + NEO_KHZ800);
+
+const char* WIFI_SSID = SECRET_SSID;
+const char* WIFI_PASSWORD = SECRET_PASS;
+
+const char* SERVER_IP = "10.5.9.24";  // IP of server ESP32
+const uint16_t SERVER_PORT = 80;
+const char* SERVER_PATH = "/ws";
+
+WebSocketsClient webSocket;
+const char *CLIENT_ID = "E40H1U59N3VT";
+bool authenticated = false;
+unsigned long last_send_time = 0;
+
+void webSocketEvent(WStype_t type, uint8_t* payload, size_t length);
+void transmitMessage(char *txt);
+
+String wavyColor; // "red" or "blue"
+bool isLeft;
+
+state_func *state_functions[NUM_STATES] = {
+    state0, state1, state2, state3, state4, state5, state6};
+
+bool isPartnerDemo;
+int botNum;
 
 void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
 {
@@ -44,21 +71,21 @@ void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
                 {
                     if (message.indexOf(BOT1_SWITCH_TO_5) >= 0)
                     {
-                        state.currentState = 5;
-                        state.nextState = state_functions[state.currentState];
+                        //state.currentState = 5;
+                        //state.nextState = state_functions[state.currentState];
                     }
                 }
                 else
                 {
                     if (message.indexOf(BOT2_SWITCH_TO_0) >= 0)
                     {
-                        state.currentState = 0;
-                        state.nextState = state_functions[state.currentState];
+                        //state.currentState = 0;
+                        //state.nextState = state_functions[state.currentState];
                     }
                     if (message.indexOf(BOT2_SWITCH_TO_6))
                     {
-                        state.currentState = 6;
-                        state.nextState = state_functions[state.currentState];
+                        //state.currentState = 6;
+                        //state.nextState = state_functions[state.currentState];
                     }
                 }
             }
@@ -111,14 +138,14 @@ void setup_websocket()
     webSocket.enableHeartbeat(15000, 3000, 2);
 }
 
-void setup_state()
+void setup_state(State *state)
 {
     isPartnerDemo = false;
 
     wavyColor = "blue";
     isLeft = wavyColor == "blue";
 
-    state = {state0, 0, false, false, "black"};
+    *state = {state0, 0, false, false, "black"};
 
     // set up RGB LED so it can indicate current state
     led.begin();
@@ -126,16 +153,16 @@ void setup_state()
     led.show();
 }
 
-void loop_state()
+void loop_state(State *state)
 {
     // webSocket.loop();
 
-    if (state.nextState)
+    if (state->nextState)
     {
-        state.nextState(&state);
+        state->nextState(state);
 
         // update LED colors
-        led.setPixelColor(0, colors[state.currentState]);
+        led.setPixelColor(0, colors[state->currentState]);
         led.show();
     }
 }
@@ -237,7 +264,7 @@ void state5(State *s)
 // return to original spot
 void state6(State *s)
 {
-    state.isTransition = false;
+    s->isTransition = false;
 
     if (s->wallDetected)
     {
