@@ -50,7 +50,7 @@ const int LED_PINS[NUM_SENSORS][NUM_SENSOR_LEDS] =
 };
 
 // Colors array (with Arduino string library)
-const String LED_COLORS[NUM_SENSOR_LEDS] = {"Red", "Green", "Blue"};
+const String LED_COLORS[NUM_SENSOR_LEDS] = {"red", "green", "blue"};
 
 // Functions
 void setup_color_sensing();

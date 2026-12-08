@@ -128,7 +128,7 @@ void setup_state()
 
 void loop_state()
 {
-    webSocket.loop();
+    // webSocket.loop();
 
     if (state.nextState)
     {
@@ -162,7 +162,7 @@ void state1(State *s)
 {
     if (s->isTransition)
     {
-        driveSpin(100, 180);
+        spinAngle(isLeft, 180);
     }
     s->isTransition = false;
     change_state(s);
@@ -173,7 +173,7 @@ void state2(State *s)
 {
     if (s->isTransition)
     {
-        driveSpin(100, 90);
+        spinAngle(isLeft, 90);
     }
     s->isTransition = false;
 
@@ -194,12 +194,12 @@ void state3(State *s)
 
     if (s->wallDetected)
     {
-        driveSpin(100, 90);
+        spinAngle(isLeft, 90);
         change_state(s);
     }
     else
     {
-        // follow lane
+        lane_following_loop(wavyColor);
     }
 }
 
@@ -210,7 +210,7 @@ void state4(State *s)
 
     if (s->currentColor == "yellow")
     {
-        driveSpin(100, 90);
+        spinAngle(isLeft, 90);
     }
     else
     {
@@ -225,12 +225,12 @@ void state5(State *s)
 
     if (s->wallDetected)
     {
-        driveSpin(100, 90);
+        spinAngle(isLeft, 90);
         change_state(s);
     }
     else
     {
-        // follow lane
+        lane_following_loop("yellow");
     }
 }
 

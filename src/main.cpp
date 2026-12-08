@@ -22,7 +22,7 @@
 
 
 // Current lane color
-String lane_color = "Yellow";
+String lane_color = "yellow";
 
 // Blocking delay for main loop in milliseconds
 #define LOOP_DELAY 100
@@ -38,12 +38,21 @@ void setup() {
     setup_collision_avoidance();
     setup_color_sensing();
     battery_managment_setup();
+    setup_state();
     //websockets_ee31_setup();
 }
 
 //Loop function
 void loop() {
-    lane_following_loop(lane_color);
+    String colors[2];
+
+    state.wallDetected = loop_collision_avoidance();
+    loop_color_sensing(colors);
+    if (colors[0] == colors[1])
+    {
+        state.currentColor = colors[0];
+    }
+    loop_state();
     //Check if voltage from battery is below minimum levels
     read_and_display_voltage();
     //Delay so we don't loop too fast

@@ -22,38 +22,29 @@
 // and drive away from an edge if we detect black
 void lane_following_loop(String lane_color) {
         //Decide if a wall is in front of the bot
-    bool collision_detected = loop_collision_avoidance();
+    //bool collision_detected = loop_collision_avoidance();
 
     //Read color sensor background value + when each LED is on
     String colors[NUM_SENSORS];
     loop_color_sensing(colors);
 
-    if (collision_detected)
-    {
-        Serial.println("Collision detected!");
-        driveStop();
-    }
-    int motor_speed = 0;
-
-    // Correct for straight vs curved line in demo
-    // Speed of correction should be slower for yellow bc it's a straight line
-    if (lane_color == "Yellow") {
-        motor_speed = 85;
-    } else {
-        motor_speed = 75;
-    }
+    // if (collision_detected)
+    // {
+    //     Serial.println("Collision detected!");
+    //     //driveStop();
+    // }
 
     //If we don't detect a color on one side, turn towards that color
     if (colors[0] != lane_color) {
-        driveSpin(5, true);
-            driveForward(motor_speed);
+        steerRight(150, 50);
+        //driveForward(150);
         Serial.println("turning left");
     } else if (colors[1] != lane_color) {
-        driveSpin(5, false);
-        driveForward(motor_speed);
+        steerLeft(150, 50);
+        //driveForward(150);
         Serial.println("turning right");
     } else {
-        driveForward(motor_speed);
+        driveForward(150);
         Serial.println("going forward");
     }
 }

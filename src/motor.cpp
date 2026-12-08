@@ -93,3 +93,21 @@ void spinAngle(bool dir, int angle){
   
   Serial.println("end");
 }
+
+void steerLeft(int pwm, int diff){
+    analogWrite(EN12, pwm);
+    analogWrite(EN34, pwm-diff);
+    digitalWrite(a2, 0);
+    digitalWrite(a4, 0);
+    digitalWrite(a1, 1);
+    digitalWrite(a3, 1);
+}
+
+void steerRight(int pwm, int diff){
+    analogWrite(EN12, pwm-diff);
+    analogWrite(EN34, pwm);
+    digitalWrite(a2, 0);
+    digitalWrite(a4, 0);
+    digitalWrite(a1, 1);
+    digitalWrite(a3, 1);
+}

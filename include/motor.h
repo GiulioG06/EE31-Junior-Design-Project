@@ -36,5 +36,7 @@ void driveForward(int pwm);
 void driveStop();
 void driveSpin(int pwm, bool dir);
 void spinAngle(bool dir, int angle);
+void steerLeft(int pwm, int diff);
+void steerRight(int pwm, int diff);
 
 #endif

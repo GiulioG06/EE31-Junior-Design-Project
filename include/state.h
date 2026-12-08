@@ -54,6 +54,8 @@ Adafruit_NeoPixel led(NUM_LEDS, LED_PIN, NEO_GRB + NEO_KHZ800);
 String wavyColor; // "red" or "blue"
 bool isLeft;
 
+void setup_state();
+void loop_state();
 void change_state(State *state);
 
 #endif
