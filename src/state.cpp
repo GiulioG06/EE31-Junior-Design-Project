@@ -1,5 +1,5 @@
 #include "state.h"
-#include "motor.h"
+#include "newMotor.h"
 #include "lane_following.h"
 
 Adafruit_NeoPixel led(NUM_LEDS, LED_PIN, NEO_GRB + NEO_KHZ800);
@@ -19,7 +19,7 @@ unsigned long last_send_time = 0;
 void webSocketEvent(WStype_t type, uint8_t* payload, size_t length);
 void transmitMessage(char *txt);
 
-String wavyColor; // "red" or "blue"
+String wavyColor = "Red"; // "red" or "blue"
 bool isLeft;
 
 state_func *state_functions[NUM_STATES] = {
@@ -168,19 +168,17 @@ void loop_state(State *state)
 }
 
 // move forward until wall detected
-void state0(State *s)
-{
-    s->isTransition = false;
+void state0(State *s) {
+  s->isTransition = false;
 
-    if (s->wallDetected)
-    {
-        driveStop();
-        change_state(s);
-    }
-    else
-    {
-        driveForward(100);
-    }
+  if (s->wallDetected) {
+    Serial.println("Wall detected in state 0");
+    stopMotors();
+    change_state(s);
+    return;
+  }
+
+  driveStraight(s);
 }
 
 // turn around
@@ -189,7 +187,9 @@ void state1(State *s)
 {
     if (s->isTransition)
     {
-        spinAngle(isLeft, 180);
+        Serial.println("Transitioning to state 1");
+        Serial.println("Spinning 180 degrees");
+        turnToAngle(180.0);
     }
     s->isTransition = false;
     change_state(s);
@@ -198,20 +198,15 @@ void state1(State *s)
 // move forward until wavy lane found
 void state2(State *s)
 {
-    if (s->isTransition)
+    if (s->currentColor == "Red")
     {
-        spinAngle(isLeft, 90);
-    }
-    s->isTransition = false;
-
-    if (s->currentColor == wavyColor)
-    {
+        stopMotors();
+        turnToAngle(-70.0);
         change_state(s);
+        return;
     }
-    else
-    {
-        driveForward(100);
-    }
+
+    driveStraight(s);
 }
 
 // follow wavy lane until wall detected
@@ -221,13 +216,12 @@ void state3(State *s)
 
     if (s->wallDetected)
     {
-        spinAngle(isLeft, 90);
+        turnToAngle(-90.0);
         change_state(s);
+        return;
     }
-    else
-    {
-        lane_following_loop(wavyColor);
-    }
+        lane_following_loop("Red");
+    
 }
 
 // move forward until yellow lane found
@@ -237,12 +231,13 @@ void state4(State *s)
 
     if (s->currentColor == "yellow")
     {
-        spinAngle(isLeft, 90);
+        turnToAngle(-90.0);
+        change_state(s);
+        return;
     }
-    else
-    {
-        driveForward(100);
-    }
+
+    driveStraight(s);
+    
 }
 
 // follow yellow lane until wall detected
@@ -252,13 +247,12 @@ void state5(State *s)
 
     if (s->wallDetected)
     {
-        spinAngle(isLeft, 90);
+        turnToAngle(-90.0);
         change_state(s);
+        return;
     }
-    else
-    {
-        lane_following_loop("yellow");
-    }
+
+    lane_following_loop("yellow");
 }
 
 // return to original spot
@@ -269,11 +263,10 @@ void state6(State *s)
     if (s->wallDetected)
     {
         driveStop();
+        return;
     }
-    else
-    {
-        driveForward(100);
-    }
+
+    driveForward(100);
 }
 
 // go to next state

@@ -11,13 +11,14 @@
  *          Owen Lawler
  */
 
-#include "motor.h"
+// #include "motor.h"
 #include "lane_following.h"
 #include "state.h"
 #include "collision_avoidance.h"
 #include "color_sensing.h"
 #include <Arduino.h>
 #include "battery_managment.h"
+#include "newMotor.h"
 //#include "websockets_config.h"
 
 
@@ -27,7 +28,7 @@ String lane_color = "yellow";
 State state = {nullptr, -1, false, false, "black"};
 
 // Blocking delay for main loop in milliseconds
-#define LOOP_DELAY 100
+#define LOOP_DELAY 25
 
 //Setup before main loop runs
 void setup() {
@@ -40,6 +41,7 @@ void setup() {
     setup_collision_avoidance();
     setup_color_sensing();
     battery_managment_setup();
+    newMotor_setup();
 
     setup_state(&state);
     //websockets_ee31_setup();
@@ -47,17 +49,21 @@ void setup() {
 
 //Loop function
 void loop() {
+    Serial.println("Looping");
     String colors[2];
 
-    //state.wallDetected = loop_collision_avoidance();
+    Serial.println("curr color = " + state.currentColor);
+
+    // state.wallDetected = loop_collision_avoidance();
     loop_color_sensing(colors);
+
     if (colors[0] == colors[1])
     {
        state.currentColor = colors[0];
     }
     loop_state(&state);
     //Check if voltage from battery is below minimum levels
-    read_and_display_voltage();
+    // read_and_display_voltage();
     //Delay so we don't loop too fast
     delay(LOOP_DELAY);
 }

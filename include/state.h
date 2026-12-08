@@ -34,6 +34,8 @@ struct State
 
     // fed in by main from other code
     bool wallDetected;
+
+    
     String currentColor;
 };
 

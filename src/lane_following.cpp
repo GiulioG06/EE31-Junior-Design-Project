@@ -14,7 +14,7 @@
 #include "lane_following.h"
 #include "color_sensing.h"
 #include "collision_avoidance.h"
-#include "motor.h"
+#include "newMotor.h"
 #include "Arduino.h"
 
 // Read the color sensors, decide what color we're under, and control the 
@@ -36,11 +36,11 @@ void lane_following_loop(String lane_color) {
 
     //If we don't detect a color on one side, turn towards that color
     if (colors[0] != lane_color) {
-        steerRight(150, 50);
+        steerLeft(200, 50);
         //driveForward(150);
         Serial.println("turning left");
     } else if (colors[1] != lane_color) {
-        steerLeft(150, 50);
+        steerRight(200, 50);
         //driveForward(150);
         Serial.println("turning right");
     } else {
