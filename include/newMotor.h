@@ -13,12 +13,12 @@
   constexpr int SCL_PIN = 9;
 
 // defines for motor control pins
-  // MOTOR 1
+  // MOTOR 1 - left motor
   constexpr int EN12 = 6;  // enable first motor
   constexpr int a1 = 4;  // forward driver
   constexpr int a2 = 5;  // backward driver
 
-  // MOTOR 2
+  // MOTOR 2 - right motor
   constexpr int EN34 = 1;  // enable second motor
   constexpr int a3 = 42;     // forward driver
   constexpr int a4 = 2;     // backward driver

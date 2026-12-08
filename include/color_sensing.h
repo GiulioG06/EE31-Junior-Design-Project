@@ -27,13 +27,13 @@
 
 // Pins needed for sensor 2
 #define SENSOR2_VOUT_PIN 3
-#define SENSOR2_LED_RED_PIN 46
+#define SENSOR2_LED_RED_PIN 45
 #define SENSOR2_LED_GREEN_PIN 40
 #define SENSOR2_LED_BLUE_PIN 39
 
 // Adding delays between lighting changes and sensor measurements gives the
 // Photodetector time to settle
-#define SENSOR_DELAY 25
+#define SENSOR_DELAY 15
 
 // Take many samples and average them to reduce noise
 const int NUM_SAMPLES = 20;
@@ -50,7 +50,7 @@ const int LED_PINS[NUM_SENSORS][NUM_SENSOR_LEDS] =
 };
 
 // Colors array (with Arduino string library)
-const String LED_COLORS[NUM_SENSOR_LEDS] = {"red", "green", "blue"};
+const String LED_COLORS[NUM_SENSOR_LEDS] = {"Red", "Yellow", "Blue"};
 
 // Functions
 void setup_color_sensing();
