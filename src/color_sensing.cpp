@@ -27,8 +27,8 @@ void loop_color_sensing(String* colors)
     {
         int led_readings[NUM_SENSOR_LEDS+1];
         read_sensor(ii, led_readings);
-        colors[ii] = determine_color(led_readings);
-        print_results(ii, led_readings, colors[ii]);
+        colors[ii] = determine_color(led_readings, ii);
+        //print_results(ii, led_readings, colors[ii]);
     }
 }
 
@@ -76,32 +76,57 @@ int read_adc(int pin)
     return(adc_reading_sum / NUM_SAMPLES);
 }
 
-String determine_color(int* led_readings)
+//TODO: pass in argument for sensor 1 vs sensor 2
+//sensor 1 is driver side, sensor 2 is passenger side
+String determine_color(int* led_readings, int which_sensor)
 {
     String color = "None";
     int red_reading = led_readings[1];
     int green_reading = led_readings[2];
     int blue_reading = led_readings[3];
 
-    if ((red_reading < 300) && (green_reading > 700))
-    {
-        color = "Blue";
+    if(which_sensor == 0) {
+        //driver side sensor
+        if ((green_reading > 700) && (red_reading > 600) && (blue_reading > 100))
+        {
+            color = "Yellow";
+        }
+        else if ((green_reading > 350)  && (red_reading > 80) && (blue_reading > 180))
+        {
+            color = "Blue";
+        }
+        else if (red_reading > 175  && (red_reading > green_reading))
+        {
+            color = "Red";
+        }
+        else
+        {
+            color = "Black";
+        }
+    } else {
+        //Serial.print("hi\n");
+        //passenger side sensor
+        if ((blue_reading > 3000) && (red_reading > 1500) && (green_reading > 200))
+        {
+            color = "Yellow";
+        }
+        else if ((blue_reading > 1500) && (red_reading > 240) && (green_reading > 380))
+        {
+            color = "Blue";
+        }
+        else if ((red_reading > 400) && (red_reading > green_reading) && (blue_reading < 1000))
+        {
+            color = "Red";
+        }
+        else
+        {
+            color = "Black";
+        }
     }
-    else if ((red_reading > 300) && (green_reading > 1000))
-    {
-        color = "Yellow";
-    }
-    else if (red_reading > 300)
-    {
-        color = "Red";
-    }
-    else
-    {
-        color = "Black";
-    }
-
     return color;
 }
+
+
 
 void print_results(int sensor, int* led_readings, String color_decision)
 {

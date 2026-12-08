@@ -20,16 +20,16 @@
 #include <Arduino.h>
 
 // Pins needed for sensor 1 on the left(?) side of the bot 
-#define SENSOR1_VOUT_PIN 7
+#define SENSOR1_VOUT_PIN 15
 #define SENSOR1_LED_RED_PIN 16
-#define SENSOR1_LED_GREEN_PIN 15
-#define SENSOR1_LED_BLUE_PIN 17
+#define SENSOR1_LED_GREEN_PIN 17
+#define SENSOR1_LED_BLUE_PIN 10
 
 // Pins needed for sensor 2
-#define SENSOR2_VOUT_PIN 9
-#define SENSOR2_LED_RED_PIN 21
-#define SENSOR2_LED_GREEN_PIN 45
-#define SENSOR2_LED_BLUE_PIN 40
+#define SENSOR2_VOUT_PIN 3
+#define SENSOR2_LED_RED_PIN 46
+#define SENSOR2_LED_GREEN_PIN 40
+#define SENSOR2_LED_BLUE_PIN 39
 
 // Adding delays between lighting changes and sensor measurements gives the
 // Photodetector time to settle
@@ -58,7 +58,7 @@ void loop_color_sensing(String* colors);
 void setup_pins(int sensor);
 void read_sensor(int sensor, int* led_readings);
 int read_adc(int pin);
-String determine_color(int* led_readings);
+String determine_color(int* led_readings, int which_sensor);
 void print_results(int sensor, int* led_readings, String color_decision);
 
 #endif

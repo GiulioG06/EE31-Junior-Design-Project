@@ -11,7 +11,7 @@ void setup_collision_avoidance()
 
 bool loop_collision_avoidance()
 {
-    int adc_reading = 4096 - read_ir_sensor();
+    int adc_reading = read_ir_sensor();
     Serial.print("IR Reading: ");
     Serial.println(adc_reading);
     return adc_reading >= 1000;
