@@ -4,7 +4,8 @@
 #include <Arduino.h>
 #include <Adafruit_NeoPixel.h>
 
-// include motor code here
+#include "motor.h"
+#include "lane_following.h"
 
 // use built-in RGB LED to indicate current state
 #define NUM_LEDS 1
@@ -21,8 +22,13 @@ struct State
 {
     state_func *nextState;
     int currentState;
+
+    // when this is true, run on-entry code for state
+    bool isTransition;
+
+    // fed in by main from other code
     bool wallDetected;
-    String laneColor;
+    String currentColor;
 };
 
 state_func state0;
@@ -38,14 +44,16 @@ state_func *state_functions[NUM_STATES] = {
 
 struct State state;
 
+bool isPartnerDemo;
+int botNum;
+
 const uint32_t colors[NUM_STATES] = {
     0xff0000, 0xff6700, 0xffc40c, 0x00ff00, 0x0000ff, 0x541388, 0xe0218a};
 Adafruit_NeoPixel led(NUM_LEDS, LED_PIN, NEO_GRB + NEO_KHZ800);
 
 String wavyColor; // "red" or "blue"
-bool turnDirection;
+bool isLeft;
 
-void turn_90(bool goLeft);
 void change_state(State *state);
 
 #endif

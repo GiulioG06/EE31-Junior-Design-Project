@@ -1,11 +1,124 @@
 #include "state.h"
+#include "websockets.h"
+
+void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
+{
+    switch (type)
+    {
+        case WStype_CONNECTED:
+            Serial.println("Connected to WebSocket server");
+
+            // First message must be an approved ID!
+            webSocket.sendTXT(CLIENT_ID);
+            break;
+
+        case WStype_TEXT:
+        {
+            String message;
+
+            for (size_t i = 0; i < length; i++)
+            {
+                message += (char)payload[i];
+            }
+
+            Serial.print("Received: ");
+            Serial.println(message);
+
+            if (message.indexOf("\"authenticated\"") >= 0 &&
+                message.indexOf("\"ok\"") >= 0)
+            {
+                authenticated = true;
+                Serial.println("Client authenticated");
+            }
+
+            if (message.indexOf("\"error\"") >= 0) 
+            {
+                authenticated = false;
+                Serial.println("Authentication failed");
+            }
+
+            //recieving ESP32 state switching cases
+            if (isPartnerDemo)
+            {
+                if (botNum == 1)
+                {
+                    if (message.indexOf(BOT1_SWITCH_TO_5) >= 0)
+                    {
+                        state.currentState = 5;
+                        state.nextState = state_functions[state.currentState];
+                    }
+                }
+                else
+                {
+                    if (message.indexOf(BOT2_SWITCH_TO_0) >= 0)
+                    {
+                        state.currentState = 0;
+                        state.nextState = state_functions[state.currentState];
+                    }
+                    if (message.indexOf(BOT2_SWITCH_TO_6))
+                    {
+                        state.currentState = 6;
+                        state.nextState = state_functions[state.currentState];
+                    }
+                }
+            }
+
+            break;
+        }
+
+        case WStype_DISCONNECTED:
+            authenticated = false;
+            Serial.println("Disconnected");
+            break;
+
+        case WStype_ERROR:
+            Serial.println("WebSocket error");
+            break;
+
+        default:
+        break;
+    }
+}
+
+void transmitMessage(char *txt)
+{
+    if (authenticated)
+    {
+        webSocket.sendTXT(txt);
+    }
+}
+
+void setup_websocket()
+{
+    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+
+    while (WiFi.status() != WL_CONNECTED) {
+        delay(500);
+        Serial.print(".");
+    }
+
+    Serial.println();
+    Serial.println("Wi-Fi connected");
+
+    webSocket.begin(
+        SERVER_IP,
+        SERVER_PORT,
+        SERVER_PATH
+    );
+
+    webSocket.onEvent(webSocketEvent);
+    webSocket.setReconnectInterval(5000);
+    webSocket.enableHeartbeat(15000, 3000, 2);
+}
 
 void setup_state()
 {
-    wavyColor = "blue";
-    turnDirection = wavyColor == "blue";
+    isPartnerDemo = false;
 
-    state = { state0, 0, false, "black" };
+    wavyColor = "blue";
+    isLeft = wavyColor == "blue";
+
+    state = {state0, 0, false, false, "black"};
 
     // set up RGB LED so it can indicate current state
     led.begin();
@@ -15,22 +128,31 @@ void setup_state()
 
 void loop_state()
 {
-    state.nextState(&state);
+    webSocket.loop();
 
-    // update LED colors
-    led.setPixelColor(0, colors[state.currentState]);
-    led.show();
+    if (state.nextState)
+    {
+        state.nextState(&state);
+
+        // update LED colors
+        led.setPixelColor(0, colors[state.currentState]);
+        led.show();
+    }
 }
 
 // move forward until wall detected
 void state0(State *s)
 {
-    // move forward
+    s->isTransition = false;
 
     if (s->wallDetected)
     {
-        // stop
+        driveStop();
         change_state(s);
+    }
+    else
+    {
+        driveForward(100);
     }
 }
 
@@ -38,68 +160,92 @@ void state0(State *s)
 // note: assumes turn function is blocking
 void state1(State *s)
 {
-    // turn around
-
+    if (s->isTransition)
+    {
+        driveSpin(100, 180);
+    }
+    s->isTransition = false;
     change_state(s);
 }
 
 // move forward until wavy lane found
 void state2(State *s)
 {
-    // move forward
-
-    // change this to work if bot starts on the other side
-    if (s->laneColor == wavyColor)
+    if (s->isTransition)
     {
-        turn_90(wavyColor == "blue");
+        driveSpin(100, 90);
+    }
+    s->isTransition = false;
+
+    if (s->currentColor == wavyColor)
+    {
         change_state(s);
+    }
+    else
+    {
+        driveForward(100);
     }
 }
 
 // follow wavy lane until wall detected
 void state3(State *s)
 {
-    // follow lane
+    s->isTransition = false;
 
     if (s->wallDetected)
     {
-        turn_90(wavyColor == "blue");
+        driveSpin(100, 90);
         change_state(s);
+    }
+    else
+    {
+        // follow lane
     }
 }
 
 // move forward until yellow lane found
 void state4(State *s)
 {
-    // move forward
+    s->isTransition = false;
 
-    if (s->laneColor == "yellow")
+    if (s->currentColor == "yellow")
     {
-        turn_90(wavyColor == "blue");
-        change_state(s);
+        driveSpin(100, 90);
+    }
+    else
+    {
+        driveForward(100);
     }
 }
 
-// follow yellow lane
+// follow yellow lane until wall detected
 void state5(State *s)
 {
-    // follow lane
+    s->isTransition = false;
 
     if (s->wallDetected)
     {
-        turn_90(wavyColor == "blue");
+        driveSpin(100, 90);
         change_state(s);
+    }
+    else
+    {
+        // follow lane
     }
 }
 
 // return to original spot
 void state6(State *s)
 {
-    // move forward
-    
+    state.isTransition = false;
+
     if (s->wallDetected)
     {
-        // stop
+        driveStop();
+    }
+    else
+    {
+        driveForward(100);
     }
 }
 
@@ -108,4 +254,5 @@ void change_state(State *s)
 {
     int nextState = s->currentState++;
     s->nextState = state_functions[nextState];
+    s->isTransition = true;
 }
