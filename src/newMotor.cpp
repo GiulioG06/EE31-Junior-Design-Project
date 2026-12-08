@@ -303,3 +303,16 @@ void spinAngle(bool dir, int angle){
   
   Serial.println("end");
 }
+
+
+void driveLeftMotor(int pwm){
+  analogWrite(EN12, pwm);
+  digitalWrite(a2, 0);
+  digitalWrite(a1, 1);
+}
+
+void driveRightMotor(int pwm){
+  analogWrite(EN34, pwm);
+  digitalWrite(a4, 0);
+  digitalWrite(a3, 1);
+}
