@@ -5,11 +5,18 @@
 // Function declarations
 // void setup();
 // void loop();
+
+/*----------------------------------------------------------------
+*                   MOTOR CONTROL FUNCTIONS
+----------------------------------------------------------------*/
+  // Calibration and angle tracking for gyroscope
 void calibrateGyro();
 void updateAngle();
-void driveStraight(unsigned long durationMs, float targetAngle);
-void turnToAngle(float targetAngle);
+// drive straight and turn function with gyroscope feedback
+void driveStraight(unsigned long ms);
+void turnToAngle(float angle);
 void setMotors(int left, int right);
+// digital write to motor pins directly
 void stopMotors();
 void motor_setup();
 void configPinModes();
@@ -30,72 +37,30 @@ Adafruit_MPU6050 mpu;
 
 // --- Gyro & Angle Tracking ---
 float gyroZ_offset = 0.0;
-float currentAngle = 0.0;
+float currAngle = 0.0;
 unsigned long lastTime = 0;
 
 // --- Tuning Constants ---
-const float DEADBAND = 0.05;     // Ignore tiny noise (deg/s)
-const float KP_STRAIGHT = 4.0;   // Steering correction strength
-const float KP_TURN = 2.5;       // Turn deceleration strength
-const int BASE_SPEED = 160;      // Base PWM speed (0 - 255)
+constexpr float DEADBAND = 0.05;     // Ignore tiny noise (deg/s)
+constexpr float KP_STRAIGHT = 5.0;   // Steering correction strength
+constexpr float KP_TURN = 2.5;       // Turn deceleration strength
+constexpr int BASE_SPEED = 160;      // Base PWM speed (0 - 255)
 
 // ---I2c Pins ---
-  #define SDA_PIN 8
-  #define SCL_PIN 9
+  constexpr int SDA_PIN = 8;
+  constexpr int SCL_PIN = 9;
 
 // defines for motor control pins
   // MOTOR 1
-  #define EN12 6  // enable first motor
-  #define a1 4  // forward driver
-  #define a2 5  // backward driver
+  constexpr int EN12 = 6;  // enable first motor
+  constexpr int a1 = 4;  // forward driver
+  constexpr int a2 = 5;  // backward driver
 
   // MOTOR 2
-  #define EN34 1  // enable second motor
-  #define a3 42     // forward driver
-  #define a4 2     // backward driver
+  constexpr int EN34 = 1;  // enable second motor
+  constexpr int a3 = 42;     // forward driver
+  constexpr int a4 = 2;     // backward driver
 
-class OrientationFilter {
-private:
-    float roll = 0.0f;
-    float pitch = 0.0f;
-    float yaw = 0.0f; 
-    float alpha; // Filter weight (typically 0.96 to 0.98)
-    bool initialized = false;
-
-public:
-    // alpha: closer to 1.0 trusts the gyro more (less noise, slower drift correction)
-    OrientationFilter(float filterAlpha = 0.98f) : alpha(filterAlpha) {}
-
-    // Inputs:
-    // ax, ay, az: Accelerometer readings (in g's or m/s^2 - units cancel out)
-    // gx, gy, gz: Gyroscope angular rates (in degrees/second, bias-subtracted)
-    // dt: Time elapsed since last update (in seconds)
-    void update(float ax, float ay, float az, float gx, float gy, float gz, float dt) {
-        // 1. Calculate static roll yaw, and pitch from accelerometer (in degrees)
-        const float radiansToDegrees = 57.2957795f;
-        float accelRoll  = std::atan2(ay, az) * radiansToDegrees;
-        float accelPitch = std::atan2(-ax, std::sqrt(ay * ay + az * az)) * radiansToDegrees;
-        float accelYaw = std::atan2(az, ax) * radiansToDegrees; 
-
-        // Initialize angle on first run so it doesn't slowly ramp up from 0
-        if (!initialized) {
-            roll = accelRoll;
-            pitch = accelPitch;
-            yaw = accelYaw;
-            initialized = true;
-            return;
-        }
-
-        // 2. Integrate gyroscope rates and blend with accelerometer (Complementary Filter)
-        roll  = alpha * (roll  + gx * dt) + (1.0f - alpha) * accelRoll;
-        pitch = alpha * (pitch + gy * dt) + (1.0f - alpha) * accelPitch;
-        yaw = alpha * (yaw + gz * dt) + (1.0f - alpha) * accelYaw;
-    }
-
-    float getRoll() const { return roll; }
-    float getPitch() const { return pitch; }
-    float getYaw() const { return yaw; }
-};
 
 void setup() {
   Serial.begin(115200);
@@ -119,15 +84,18 @@ void setup() {
   mpu.setGyroRange(MPU6050_RANGE_250_DEG);
   mpu.setFilterBandwidth(MPU6050_BAND_21_HZ); // Filters out motor vibration
 
-  delay(1000); // Let electronics settle
+  delay(50); // Let electronics settle
   calibrateGyro();
   lastTime = micros();
 
   // --- Example Run ---
-  driveStraight(3000, 0.0); // Drive straight for 3 seconds at 0 degrees
-  // turnToAngle(90.0);  
+  // driveStraight(3000); // Drive straight for 3 seconds at 0 degrees
+  // steerLeft(200, 100); // Steer left for a short duration
+  // delay(2000);
+  turnToAngle(180.0);  
   // turnToAngle(0.0);      // Turn 90 degrees
-  // driveStraight(3000, 90.0);// Drive straight for 3 seconds along new heading
+  driveStraight(3000);// Drive straight for 3 seconds along new heading
+  turnToAngle(180.0);  
   stopMotors();
 
   // driveForward(100);
@@ -168,17 +136,19 @@ void updateAngle() {
   if (abs(rateZ) < DEADBAND) {
     rateZ = 0.0;
   }
-  currentAngle += rateZ * dt;
+  currAngle += rateZ * dt;
 }
 
 // --- 3. Drive Straight Using Proportional Control ---
-void driveStraight(unsigned long durationMs, float targetAngle) {
+void driveStraight(unsigned long ms) {
+
   unsigned long startTime = millis();
   lastTime = micros();
+  float initAngle = currAngle;
 
-  while (millis() - startTime < durationMs) {
+  while (millis() - startTime < ms) {
     updateAngle();
-    float error = targetAngle - currentAngle;
+    float error = initAngle - currAngle;
     int correction = (int)(error * KP_STRAIGHT);
 
     // Adjust motor speeds to counter drift
@@ -189,19 +159,21 @@ void driveStraight(unsigned long durationMs, float targetAngle) {
     delay(5);
   }
   stopMotors();
-  Serial.println("Drive complete. Final angle: " + String(currentAngle));
+  Serial.println("Drive complete. Final angle: " + String(currAngle));
 }
 
 // --- 4. Turn Accurately to Target Angle ---
-void turnToAngle(float targetAngle) {
+void turnToAngle(float angle) {
   lastTime = micros();
+
+  float targetAngle = currAngle + angle;
 
   while (true) {
     updateAngle();
-    float error = targetAngle - currentAngle;
+    float error = targetAngle - currAngle;
 
     // Stop once within 1.0 degree of target
-    if (abs(error) < 1.0) break;
+    if (abs(error) < 0.5) break;
 
     // Slow down as the robot approaches the target angle
     int turnSpeed = (int)(abs(error) * KP_TURN);
@@ -214,7 +186,7 @@ void turnToAngle(float targetAngle) {
     }
     delay(5);
   }
-  Serial.println("Turn complete. Final angle: " + String(currentAngle));
+  Serial.println("Turn complete. Final angle: " + String(currAngle));
   stopMotors();
   delay(200); // Brief pause to let chassis settle
 }
@@ -308,17 +280,17 @@ void driveSpin(int pwm, bool dir){
 void steerLeft(int pwm, int diff){
     analogWrite(EN12, pwm);
     analogWrite(EN34, pwm-diff);
-    digitalWrite(a1, 0);
-    digitalWrite(a3, 0);
-    digitalWrite(a2, 1);
-    digitalWrite(a4, 1);
+    digitalWrite(a2, 0);
+    digitalWrite(a4, 0);
+    digitalWrite(a1, 1);
+    digitalWrite(a3, 1);
 }
 
 void steerRight(int pwm, int diff){
     analogWrite(EN12, pwm-diff);
     analogWrite(EN34, pwm);
-    digitalWrite(a1, 0);
-    digitalWrite(a3, 0);
-    digitalWrite(a2, 1);
-    digitalWrite(a4, 1);
+    digitalWrite(a2, 0);
+    digitalWrite(a4, 0);
+    digitalWrite(a1, 1);
+    digitalWrite(a3, 1);
 }
