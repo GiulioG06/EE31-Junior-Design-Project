@@ -1,32 +1,11 @@
-#include <Wire.h>
-#include <Adafruit_MPU6050.h>
-#include <Adafruit_Sensor.h>
+
+#include "newMotor.h"
 
 // Function declarations
 // void setup();
 // void loop();
 
-/*----------------------------------------------------------------
-*                   MOTOR CONTROL FUNCTIONS
-----------------------------------------------------------------*/
-  // Calibration and angle tracking for gyroscope
-void calibrateGyro();
-void updateAngle();
-// drive straight and turn function with gyroscope feedback
-void driveStraight(unsigned long ms);
-void turnToAngle(float angle);
-void setMotors(int left, int right);
-// digital write to motor pins directly
-void stopMotors();
-void motor_setup();
-void configPinModes();
-void motorPinReset();
-void driveStop();
-void driveForward(int pwm);
-void driveBackward(int pwm);
-void driveSpin(int pwm, bool dir);
-void steerLeft(int pwm, int diff);
-void steerRight(int pwm, int diff);
+
 
 Adafruit_MPU6050 mpu;
 
@@ -46,23 +25,8 @@ constexpr float KP_STRAIGHT = 5.0;   // Steering correction strength
 constexpr float KP_TURN = 2.5;       // Turn deceleration strength
 constexpr int BASE_SPEED = 160;      // Base PWM speed (0 - 255)
 
-// ---I2c Pins ---
-  constexpr int SDA_PIN = 8;
-  constexpr int SCL_PIN = 9;
 
-// defines for motor control pins
-  // MOTOR 1
-  constexpr int EN12 = 6;  // enable first motor
-  constexpr int a1 = 4;  // forward driver
-  constexpr int a2 = 5;  // backward driver
-
-  // MOTOR 2
-  constexpr int EN34 = 1;  // enable second motor
-  constexpr int a3 = 42;     // forward driver
-  constexpr int a4 = 2;     // backward driver
-
-
-void setup() {
+void newMotor_setup() {
   Serial.begin(115200);
   // while (!Serial);
   Serial.println("Serial connected");
@@ -99,10 +63,6 @@ void setup() {
   stopMotors();
 
   // driveForward(100);
-}
-
-void loop() {
-  // Empty after running the sequence once
 }
 
 // --- 1. Calibrate Stationary Bias ---
