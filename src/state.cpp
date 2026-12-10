@@ -24,7 +24,7 @@ bool isLeft;
 
 state_func *state_functions[NUM_STATES] = {
     state0, state1, state2, state3, state4, state5, state6};
-State *state;
+State *state_ptr;
 
 bool isPartnerDemo;
 int botNum;
@@ -72,8 +72,8 @@ void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
                 {
                     if (message.indexOf(BOT1_SWITCH_TO_5) >= 0)
                     {
-                        state->currentState = 5;
-                        state->nextState = state_functions[state->currentState];
+                        state_ptr->currentState = 5;
+                        state_ptr->nextState = state_functions[state_ptr->currentState];
                         transmitMessage(BOT1_ACK);
                     }
                 }
@@ -81,13 +81,13 @@ void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
                 {
                     if (message.indexOf(BOT2_SWITCH_TO_0) >= 0)
                     {
-                        state->currentState = 0;
-                        state->nextState = state_functions[state->currentState];
+                        state_ptr->currentState = 0;
+                        state_ptr->nextState = state_functions[state_ptr->currentState];
                     }
                     if (message.indexOf(BOT2_SWITCH_TO_6))
                     {
-                        state->currentState = 6;
-                        state->nextState = state_functions[state->currentState];
+                        state_ptr->currentState = 6;
+                        state_ptr->nextState = state_functions[state_ptr->currentState];
                     }
                 }
             }
@@ -109,7 +109,7 @@ void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
     }
 }
 
-void transmitMessage(char *txt)
+void transmitMessage(String txt)
 {
     if (authenticated)
     {
@@ -142,13 +142,14 @@ void setup_websocket()
 
 void setup_state(State *s)
 {
-    isPartnerDemo = false;
-    state = s;
+    isPartnerDemo = true;
+    botNum = 1;
+    state_ptr = s;
 
-    wavyColor = "blue";
-    isLeft = wavyColor == "blue";
+    wavyColor = "Blue";
+    isLeft = wavyColor == "Blue";
 
-    *state = {state0, 0, false, false, "black"};
+    *state_ptr = {state0, 0, false, false, "black"};
 
     // set up RGB LED so it can indicate current state
     led.begin();
@@ -160,20 +161,20 @@ void loop_state()
 {
     // webSocket.loop();
 
-    if (state->nextState)
+    if (state_ptr->nextState)
     {
-        state->nextState(state);
+        state_ptr->nextState(state_ptr);
 
         // update LED colors
-        if (state->currentColor == "Red")
+        if (state_ptr->currentColor == "Red")
 {
     led.setPixelColor(0, 0xff0000);
     }
-    else if (state->currentColor == "Yellow")
+    else if (state_ptr->currentColor == "Yellow")
     {
     led.setPixelColor(0, 0x00ff00);
     }
-    else if (state->currentColor == "Blue")
+    else if (state_ptr->currentColor == "Blue")
     {
     led.setPixelColor(0, 0x0000ff);
     }
@@ -216,12 +217,12 @@ void state1(State *s)
 // move forward until wavy lane found
 void state2(State *s)
 {
-    if (s->currentColor == "Red")
+    if (s->currentColor == "Blue")
     {
         if (isPartnerDemo)
         {
-            if (botNum == 1) transmitMessage(BOT2_SWITCH_TO_0);
-            else transmitMessage(BOT1_SWITCH_TO_5);
+            if (botNum == 1) transmitMessage(String(BOT2_SWITCH_TO_0));
+            else transmitMessage(String(BOT1_SWITCH_TO_5));
         }
         stopMotors();
         turnToAngle(-70.0);
@@ -244,7 +245,7 @@ void state3(State *s)
         return;
     }
     
-    lane_following_loop("Red");
+    lane_following_loop("Blue");
     
 }
 
@@ -289,8 +290,8 @@ void state6(State *s)
         driveStop();
         if (isPartnerDemo)
         {
-            if (botNum == 1) transmitMessage("bot1-returned");
-            else transmitMessage("bot2-returned");
+            if (botNum == 1) transmitMessage(String("bot1-returned"));
+            else transmitMessage(String("bot2-returned"));
         }
         return;
     }

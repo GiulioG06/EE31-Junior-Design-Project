@@ -26,6 +26,6 @@ bool authenticated = false;
 unsigned long last_send_time = 0;
 
 void webSocketEvent(WStype_t type, uint8_t* payload, size_t length);
-void transmitMessage(char *txt);
+void transmitMessage(String txt);
 
 #endif
