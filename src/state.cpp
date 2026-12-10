@@ -24,6 +24,7 @@ bool isLeft;
 
 state_func *state_functions[NUM_STATES] = {
     state0, state1, state2, state3, state4, state5, state6};
+State *state;
 
 bool isPartnerDemo;
 int botNum;
@@ -71,21 +72,22 @@ void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
                 {
                     if (message.indexOf(BOT1_SWITCH_TO_5) >= 0)
                     {
-                        //state.currentState = 5;
-                        //state.nextState = state_functions[state.currentState];
+                        state->currentState = 5;
+                        state->nextState = state_functions[state->currentState];
+                        transmitMessage(BOT1_ACK);
                     }
                 }
                 else
                 {
                     if (message.indexOf(BOT2_SWITCH_TO_0) >= 0)
                     {
-                        //state.currentState = 0;
-                        //state.nextState = state_functions[state.currentState];
+                        state->currentState = 0;
+                        state->nextState = state_functions[state->currentState];
                     }
                     if (message.indexOf(BOT2_SWITCH_TO_6))
                     {
-                        //state.currentState = 6;
-                        //state.nextState = state_functions[state.currentState];
+                        state->currentState = 6;
+                        state->nextState = state_functions[state->currentState];
                     }
                 }
             }
@@ -138,9 +140,10 @@ void setup_websocket()
     webSocket.enableHeartbeat(15000, 3000, 2);
 }
 
-void setup_state(State *state)
+void setup_state(State *s)
 {
     isPartnerDemo = false;
+    state = s;
 
     wavyColor = "blue";
     isLeft = wavyColor == "blue";
@@ -153,7 +156,7 @@ void setup_state(State *state)
     led.show();
 }
 
-void loop_state(State *state)
+void loop_state()
 {
     // webSocket.loop();
 
@@ -200,6 +203,11 @@ void state2(State *s)
 {
     if (s->currentColor == "Red")
     {
+        if (isPartnerDemo)
+        {
+            if (botNum == 1) transmitMessage(BOT2_SWITCH_TO_0);
+            else transmitMessage(BOT1_SWITCH_TO_5);
+        }
         stopMotors();
         turnToAngle(-70.0);
         change_state(s);
@@ -220,7 +228,7 @@ void state3(State *s)
         change_state(s);
         return;
     }
-        lane_following_loop("Red");
+        lane_following_loop(wavyColor);
     
 }
 
@@ -263,6 +271,11 @@ void state6(State *s)
     if (s->wallDetected)
     {
         driveStop();
+        if (isPartnerDemo)
+        {
+            if (botNum == 1) transmitMessage("bot1-returned");
+            else transmitMessage("bot2-returned");
+        }
         return;
     }
 

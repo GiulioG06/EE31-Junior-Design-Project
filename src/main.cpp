@@ -54,14 +54,14 @@ void loop() {
 
     Serial.println("curr color = " + state.currentColor);
 
-    // state.wallDetected = loop_collision_avoidance();
+    state.wallDetected = loop_collision_avoidance();
     loop_color_sensing(colors);
 
     if (colors[0] == colors[1])
     {
        state.currentColor = colors[0];
     }
-    loop_state(&state);
+    loop_state();
     //Check if voltage from battery is below minimum levels
     // read_and_display_voltage();
     //Delay so we don't loop too fast
