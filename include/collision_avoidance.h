@@ -15,8 +15,8 @@
 #define COLLISION_AVOIDANCE_H
 
 #define IR_VOUT_PIN 11
+#define IR_INDICATOR_PIN 41
 #define IR_LED_PIN 18
-#define IR_INDICATOR_PIN 12
 
 #include <Arduino.h>
 

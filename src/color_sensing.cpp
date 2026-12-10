@@ -19,6 +19,10 @@ void setup_color_sensing()
     {
         setup_pins(ii);
     }
+
+    pinMode(INDICATOR_RED_PIN, OUTPUT);
+    pinMode(INDICATOR_YELLOW_PIN, OUTPUT);
+    pinMode(INDICATOR_BLUE_PIN, OUTPUT);
 }
 
 void loop_color_sensing(String* colors)
@@ -28,7 +32,25 @@ void loop_color_sensing(String* colors)
         int led_readings[NUM_SENSOR_LEDS+1];
         read_sensor(ii, led_readings);
         colors[ii] = determine_color(led_readings, ii);
-        //print_results(ii, led_readings, colors[ii]);
+
+        print_results(ii, led_readings, colors[ii]);
+    }
+
+    // indicate color sensing result with the LEDs
+    // currently, only indicates color when both sensors agree -- we don't
+    // have the pins to indicate each sensor's individual reading
+    // also all lights off = black
+    if (colors[0] == colors[1])
+    {
+        digitalWrite(INDICATOR_RED_PIN, colors[0] == "Red");
+        digitalWrite(INDICATOR_YELLOW_PIN, colors[0] == "Yellow");
+        digitalWrite(INDICATOR_BLUE_PIN, colors[0] == "Blue");
+    }
+    else
+    {
+        digitalWrite(INDICATOR_RED_PIN, 0);
+        digitalWrite(INDICATOR_YELLOW_PIN, 0);
+        digitalWrite(INDICATOR_BLUE_PIN, 0);
     }
 }
 
@@ -91,7 +113,7 @@ String determine_color(int* led_readings, int which_sensor)
         {
             color = "Yellow";
         }
-        else if ((green_reading > 350)  && (red_reading > 80) && (blue_reading > 180))
+        else if ((green_reading > 350)  && (red_reading > 80) && (blue_reading > 150))
         {
             color = "Blue";
         }

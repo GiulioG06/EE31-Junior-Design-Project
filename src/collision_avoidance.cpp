@@ -25,7 +25,7 @@ void collision_avoidance_setup()
     pinMode(IR_INDICATOR_PIN, OUTPUT); // indicates when collision is detected
 
     // TODO: ensure that IR LED is turned off when necessary for partner demo
-    digitalWrite(IR_LED_PIN, 1);
+    // digitalWrite(IR_LED_PIN, 1);
 }
 
 // read from IR sensor and make 

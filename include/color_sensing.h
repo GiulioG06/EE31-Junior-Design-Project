@@ -31,6 +31,11 @@
 #define SENSOR2_LED_GREEN_PIN 40
 #define SENSOR2_LED_BLUE_PIN 39
 
+// pins for indicator lights
+#define INDICATOR_RED_PIN 12
+#define INDICATOR_YELLOW_PIN 13
+#define INDICATOR_BLUE_PIN 14
+
 // Adding delays between lighting changes and sensor measurements gives the
 // Photodetector time to settle
 #define SENSOR_DELAY 15
