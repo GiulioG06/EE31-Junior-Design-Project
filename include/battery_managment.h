@@ -15,7 +15,7 @@
 #define BATTERYMANAGMENT_H
 
 #define BATTERY_PIN 7
-#define lowBatteryPin 48
+#define LOW_BATTERY_PIN 48
 
 
 void battery_managment_setup();

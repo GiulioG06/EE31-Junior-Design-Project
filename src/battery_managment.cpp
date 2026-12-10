@@ -26,7 +26,7 @@ int voltageLimit = 6.0;
 void battery_managment_setup() {
   // Serial.begin(115200);
   pinMode(BATTERY_PIN, INPUT);
-  pinMode(lowBatteryPin, OUTPUT);
+  pinMode(LOW_BATTERY_PIN, OUTPUT);
 }
 
 // Read the battery pin, serialprint voltage, and calculate if below 
@@ -44,5 +44,5 @@ void read_and_display_voltage() {
   // Calculate low battery warning
   bool batteryIndicator = false;
   if(batteryVoltage < voltageLimit) batteryIndicator = true;
-  if(batteryIndicator) digitalWrite(lowBatteryPin, 1);
+  if(batteryIndicator) digitalWrite(LOW_BATTERY_PIN, 1);
 }

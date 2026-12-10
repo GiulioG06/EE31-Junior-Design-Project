@@ -1,29 +1,54 @@
+/*
+* collision_avoidance.cpp
+* EE31 Junior Design Project
+* 
+* Implementations for functions in collision_avoidance.h
+* Cleaned up on 12/10
+*
+* Authors: Brandon Douglas
+*          Dorian Kodesch
+*          Giulio Galloni
+*          Owen Lawler
+*/
+
 #include "collision_avoidance.h"
 
-void setup_collision_avoidance()
+// note: consider making this value and adcRead function shared between ir and
+//       color sensors
+const int NUM_SAMPLES_TO_AVG = 20;
+
+// set up pins
+void collision_avoidance_setup()
 {
-    // pinMode(IR_SENSOR_VIN_PIN, OUTPUT); //Phototransistor 5V supply
-    // digitalWrite(IR_SENSOR_VIN_PIN, 1);
-    pinMode(IR_SENSOR_VOUT_PIN, INPUT); //Vout sensor input
-    // pinMode(IR_SENSOR_LED_PIN, OUTPUT); //LED 5v supply
-    // digitalWrite(IR_SENSOR_LED_PIN, 1);
+    pinMode(IR_VOUT_PIN, INPUT); // Vout sensor input
+    pinMode(IR_LED_PIN, OUTPUT); // IR LED
+    pinMode(IR_INDICATOR_PIN, OUTPUT); // indicates when collision is detected
+
+    // TODO: ensure that IR LED is turned off when necessary for partner demo
+    digitalWrite(IR_LED_PIN, 1);
 }
 
-bool loop_collision_avoidance()
+// read from IR sensor and make 
+bool collision_avoidance_loop()
 {
-    int adc_reading = read_ir_sensor();
+    // read from IR sensor
+    int adcReading = read_ir_sensor();
     Serial.print("IR Reading: ");
-    Serial.println(adc_reading);
-    return adc_reading >= 20;
+    Serial.println(adcReading);
+
+    // determine 
+    bool collisionDetected = adcReading >= 20;
+    digitalWrite(IR_INDICATOR_PIN, collisionDetected);
+    return collisionDetected;
 }
 
 int read_ir_sensor() {
-    int adc_reading_sum = 0;
-    //read the pin 20 times
+    int adcReadingSum = 0;
+    // read the pin 20 times
     for (int i = 0; i < NUM_SAMPLES_TO_AVG; i++) {
-        adc_reading_sum += analogRead(IR_SENSOR_VOUT_PIN);
+        adcReadingSum += analogRead(IR_VOUT_PIN);
     }
-    //calculate average reading and return
-    return(adc_reading_sum / NUM_SAMPLES_TO_AVG);
+    // calculate average reading and return
+    return(adcReadingSum / NUM_SAMPLES_TO_AVG);
     
 }

@@ -107,7 +107,7 @@ void driveStraight(State *s) {
 
   updateAngle();
 
-  s->wallDetected = loop_collision_avoidance();
+  s->wallDetected = collision_avoidance_loop();
   if (s->wallDetected) {
     stopMotors();
     // driveBackward(150);

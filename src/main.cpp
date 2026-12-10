@@ -38,7 +38,7 @@ void setup() {
     
     // Setup each system or sensor
     motor_setup();
-    setup_collision_avoidance();
+    collision_avoidance_setup();
     setup_color_sensing();
     battery_managment_setup();
     newMotor_setup();
@@ -59,7 +59,7 @@ void loop() {
 
     Serial.println("curr color = " + state.currentColor);
 
-    state.wallDetected = loop_collision_avoidance();
+    state.wallDetected = collision_avoidance_loop();
     loop_color_sensing(colors);
 
     if (colors[0] == colors[1])
