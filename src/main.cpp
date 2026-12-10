@@ -45,11 +45,16 @@ void setup() {
 
     setup_state(&state);
     //websockets_ee31_setup();
+
+    // steerLeft(150, 40);
+    // delay(3000);
+    // steerRight(150, 75);
+    // delay(3000);
 }
 
 //Loop function
 void loop() {
-    Serial.println("Looping");
+    Serial.println("Loopin------------------------------------");
     String colors[2];
 
     Serial.println("curr color = " + state.currentColor);
@@ -65,5 +70,5 @@ void loop() {
     //Check if voltage from battery is below minimum levels
     // read_and_display_voltage();
     //Delay so we don't loop too fast
-    delay(LOOP_DELAY);
+    // delay(LOOP_DELAY);
 }

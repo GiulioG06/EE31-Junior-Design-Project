@@ -165,9 +165,24 @@ void loop_state()
         state->nextState(state);
 
         // update LED colors
-        led.setPixelColor(0, colors[state->currentState]);
-        led.show();
+        if (state->currentColor == "Red")
+{
+    led.setPixelColor(0, 0xff0000);
     }
+    else if (state->currentColor == "Yellow")
+    {
+    led.setPixelColor(0, 0x00ff00);
+    }
+    else if (state->currentColor == "Blue")
+    {
+    led.setPixelColor(0, 0x0000ff);
+    }
+    else
+    {
+    led.setPixelColor(0, 0xffffff);
+    }
+    led.show();
+        }
 }
 
 // move forward until wall detected
@@ -228,7 +243,8 @@ void state3(State *s)
         change_state(s);
         return;
     }
-        lane_following_loop(wavyColor);
+    
+    lane_following_loop("Red");
     
 }
 
@@ -237,7 +253,7 @@ void state4(State *s)
 {
     s->isTransition = false;
 
-    if (s->currentColor == "yellow")
+    if (s->currentColor == "Yellow")
     {
         turnToAngle(-90.0);
         change_state(s);
@@ -260,7 +276,7 @@ void state5(State *s)
         return;
     }
 
-    lane_following_loop("yellow");
+    lane_following_loop("Yellow");
 }
 
 // return to original spot
@@ -285,7 +301,7 @@ void state6(State *s)
 // go to next state
 void change_state(State *s)
 {
-    int nextState = s->currentState++;
-    s->nextState = state_functions[nextState];
+    s->currentState++;
+    s->nextState = state_functions[s->currentState];
     s->isTransition = true;
 }

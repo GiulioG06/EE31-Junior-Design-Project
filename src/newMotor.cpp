@@ -125,10 +125,11 @@ void driveStraight(State *s) {
   float error = initAngle - currAngle;
   int correction = (int)(error * KP_STRAIGHT);
 
-  int leftSpeed = constrain(BASE_SPEED - correction, 0, 255);
-  int rightSpeed = constrain(BASE_SPEED + correction, 0, 255);
+  int leftSpeed = constrain(BASE_SPEED - correction, BASE_SPEED - 50, BASE_SPEED + 50);
+  int rightSpeed = constrain(BASE_SPEED + correction, BASE_SPEED - 50, BASE_SPEED + 50);
 
   setMotors(leftSpeed, rightSpeed);
+  delay(25); // Small delay to avoid overwhelming the loop
 }
 
 // --- 4. Turn Accurately to Target Angle ---
@@ -146,18 +147,18 @@ void turnToAngle(float angle) {
 
     // Slow down as the robot approaches the target angle
     int turnSpeed = (int)(abs(error) * KP_TURN);
-    turnSpeed = constrain(turnSpeed, 100, 230); // 85 = minimum PWM to move motors
+    turnSpeed = constrain(turnSpeed, 100, 180); // 85 = minimum PWM to move motors
 
     if (error > 0) {
       setMotors(-turnSpeed, turnSpeed); // Pivot left
     } else {
       setMotors(turnSpeed, -turnSpeed); // Pivot right
     }
-    delay(5);
+    delay(100);
   }
   Serial.println("Turn complete. Final angle: " + String(currAngle));
   stopMotors();
-  delay(200); // Brief pause to let chassis settle
+  delay(100); // Brief pause to let chassis settle
 }
 
 // --- Motor Driver Helpers ---
@@ -217,21 +218,24 @@ void driveForward(int pwm){
   // motorPinReset();
   analogWrite(EN34, pwm);
   analogWrite(EN12, pwm);
-  digitalWrite(a1, 0);
-  digitalWrite(a3, 0);
-  digitalWrite(a2, 1);
-  digitalWrite(a4, 1);
+  digitalWrite(a2, 0);
+  digitalWrite(a4, 0);
+  digitalWrite(a1, 1);
+  digitalWrite(a3, 1);
   return;
 }
 
 void driveBackward(int pwm){
   // motorPinReset();
-  analogWrite(EN34, pwm);
-  analogWrite(EN12, pwm);
-  digitalWrite(a2, 0);
-  digitalWrite(a4, 0);
-  digitalWrite(a1, 1);
-  digitalWrite(a3, 1);
+  // analogWrite(EN34, pwm);
+  // analogWrite(EN12, pwm);
+  // digitalWrite(a2, 0);
+  // digitalWrite(a4, 0);
+  // digitalWrite(a1, 1);
+  // digitalWrite(a3, 1);
+
+  driveStop();
+
   return;
 }
 
@@ -249,6 +253,10 @@ void driveSpin(int pwm, bool dir){
 void steerLeft(int pwm, int diff){
     analogWrite(EN12, pwm);
     analogWrite(EN34, pwm-diff);
+    // digitalWrite(a1, 0);
+    // digitalWrite(a3, 0);
+    // digitalWrite(a2, 1);
+    // digitalWrite(a4, 1);
     digitalWrite(a2, 0);
     digitalWrite(a4, 0);
     digitalWrite(a1, 1);
@@ -258,10 +266,15 @@ void steerLeft(int pwm, int diff){
 void steerRight(int pwm, int diff){
     analogWrite(EN12, pwm-diff);
     analogWrite(EN34, pwm);
+    // digitalWrite(a1, 0);
+    // digitalWrite(a3, 0);
+    // digitalWrite(a2, 1);
+    // digitalWrite(a4, 1);
     digitalWrite(a2, 0);
     digitalWrite(a4, 0);
     digitalWrite(a1, 1);
     digitalWrite(a3, 1);
+    
 }
 
 //true is left, false is right
@@ -289,4 +302,17 @@ void spinAngle(bool dir, int angle){
   }
   
   Serial.println("end");
+}
+
+
+void driveLeftMotor(int pwm){
+  analogWrite(EN12, pwm);
+  digitalWrite(a2, 0);
+  digitalWrite(a1, 1);
+}
+
+void driveRightMotor(int pwm){
+  analogWrite(EN34, pwm);
+  digitalWrite(a4, 0);
+  digitalWrite(a3, 1);
 }
