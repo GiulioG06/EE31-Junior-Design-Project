@@ -65,11 +65,12 @@ void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
                 Serial.println("Authentication failed");
             }
 
-            //recieving ESP32 state switching cases
+            //Partner demo messages - recieving ESP32 state switching cases
             if (isPartnerDemo)
             {
                 if (botNum == 1)
                 {
+                    //Check the Bot 1 commands
                     if (message.indexOf(BOT1_SWITCH_TO_5) >= 0)
                     {
                         state_ptr->currentState = 5;
@@ -79,6 +80,7 @@ void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
                 }
                 else
                 {
+                    //Checjk the bot 2 commands
                     if (message.indexOf(BOT2_SWITCH_TO_0) >= 0)
                     {
                         state_ptr->currentState = 0;
@@ -142,6 +144,7 @@ void setup_websocket()
 
 void setup_state(State *s)
 {
+    //change if we are doing partner demo
     isPartnerDemo = false;
     state_ptr = s;
 
@@ -158,7 +161,8 @@ void setup_state(State *s)
 
 void loop_state()
 {
-    // webSocket.loop();
+    //poll the WebSocket server for a message
+     //webSocket.loop();
 
     if (state_ptr->nextState)
     {
