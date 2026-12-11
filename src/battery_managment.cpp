@@ -20,7 +20,7 @@
 const float RESISTOR1 = 22000; // 22k ohm
 const float RESISTOR2 = 10000; // 10k ohm
 const float DIVIDER_RATIO = (RESISTOR1 + RESISTOR2) / RESISTOR2; // = 3.2
-int voltageLimit = 6.0;
+int voltageLimit = 7.0;
 
 // Set up input pin for DAC and output pin for low battery
 void battery_managment_setup() {
@@ -43,6 +43,5 @@ void read_and_display_voltage() {
 
   // Calculate low battery warning
   bool batteryIndicator = false;
-  if(batteryVoltage < voltageLimit) batteryIndicator = true;
-  if(batteryIndicator) digitalWrite(LOW_BATTERY_PIN, 1);
+  if(batteryVoltage < voltageLimit) digitalWrite(LOW_BATTERY_PIN, 1);
 }

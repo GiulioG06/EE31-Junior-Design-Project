@@ -20,12 +20,15 @@ const int NUM_SAMPLES_TO_AVG = 20;
 // set up pins
 void collision_avoidance_setup()
 {
+    Serial.println("settings up collision avoidance...");
     pinMode(IR_VOUT_PIN, INPUT); // Vout sensor input
     pinMode(IR_LED_PIN, OUTPUT); // IR LED
     pinMode(IR_INDICATOR_PIN, OUTPUT); // indicates when collision is detected
 
     // TODO: ensure that IR LED is turned off when necessary for partner demo
-    // digitalWrite(IR_LED_PIN, 1);
+    //not doing collision avoidance now
+    digitalWrite(IR_LED_PIN, 1);
+    Serial.println("finsihed setting up collision avoidance!");
 }
 
 // read from IR sensor and make 
@@ -37,7 +40,7 @@ bool collision_avoidance_loop()
     Serial.println(adcReading);
 
     // determine 
-    bool collisionDetected = adcReading >= 20;
+    bool collisionDetected = adcReading >= 2000;
     digitalWrite(IR_INDICATOR_PIN, collisionDetected);
     return collisionDetected;
 }

@@ -53,6 +53,12 @@ void newMotor_setup();
 /// do not use
 void spinAngle(bool dir, int angle);
 
+void driveLeftMotor(int pwm);
+
+void driveRightMotor(int pwm);
+
+
+
 
 
 

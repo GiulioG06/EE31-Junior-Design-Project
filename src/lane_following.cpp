@@ -18,6 +18,11 @@
 #include "newMotor.h"
 #include "Arduino.h"
 
+
+// class laneFollowerHelper{
+
+// };
+
 // Read the color sensors, decide what color we're under, and control the 
 // motors to either: drive straight if both sensors are under a color,
 // and drive away from an edge if we detect black
@@ -35,17 +40,29 @@ void lane_following_loop(String lane_color) {
     //     //driveStop();
     // }
 
+
+
     //If we don't detect a color on one side, turn towards that color
     if (colors[0] != lane_color) {
-        steerLeft(150, 40);
+        steerLeft(110, 50);
+        // steerLeft(75, 25);  // when5V into motors -- 125, 50
         //driveForward(150);
         Serial.println("turning left");
     } else if (colors[1] != lane_color) {
-        steerRight(150, 75);
+        steerRight(110, 50);
+        // steerRight(75, 25); // when5V into motors -- 125, 50
         //driveForward(150);
         Serial.println("turning right");
-    } else {
-        driveForward(100);
+    } else if ((colors[0] == colors[1]) and lane_color) {
+        driveForward(110);
+        // driveForward(75); // when5V into motors -- 110
         Serial.println("going forward");
+    }
+    // else if ((colors[0] == colors[1]) && colors[0] == "Black"){
+    //     // neither sensor detects color
+    //     turnToAngle(15);
+    // }
+    else{
+        // do nothing for now but change later
     }
 }
