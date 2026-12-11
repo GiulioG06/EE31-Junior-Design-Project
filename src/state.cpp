@@ -527,6 +527,8 @@ void state2(State *s)
 {
     if (s->currentColor == "Red")
     {
+        //delay a little bit so that you are more centered on the lane
+        delay(300);
         stopMotors();
         turnToAngle(-70.0);
         change_state(s);
@@ -560,7 +562,7 @@ void state4(State *s)
 
     if (s->currentColor == "Yellow")
     {
-        delay(100);
+        delay(300);
         driveStop();
         turnToAngle(-70.0);
         change_state(s);

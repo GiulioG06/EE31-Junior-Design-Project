@@ -36,7 +36,7 @@ void loop_color_sensing(String* colors)
         read_sensor(ii, led_readings);
         colors[ii] = determine_color(led_readings, ii);
 
-        // print_results(ii, led_readings, colors[ii]);
+         print_results(ii, led_readings, colors[ii]);
     }
 
     // indicate color sensing result with the LEDs
@@ -111,16 +111,19 @@ String determine_color(int* led_readings, int which_sensor)
     int blue_reading = led_readings[3];
 
     if(which_sensor == 0) {
-        //driver side sensor
-        if ((green_reading > 600) && (red_reading > 500) && (blue_reading > 20))
+        //driver side sensor (sensor 1)
+        //if ((green_reading > 600) && (red_reading > 500) && (blue_reading > 20))
+        if ((green_reading > 600) && (red_reading > 500))
         {
             color = "Yellow";
         }
-        else if ((green_reading > 350)  && (red_reading > 80) && (blue_reading > 150))
+        //else if ((green_reading > 330)  && (red_reading > 50) && (blue_reading > 120))
+        else if ((green_reading > 200)  && (red_reading > 50) && (blue_reading > 75))
         {
             color = "Blue";
         }
-        else if (red_reading > 175  && (red_reading > green_reading))
+        //else if (red_reading > 175  && (red_reading > green_reading))
+        else if ((red_reading > 140) && (red_reading < 500) && (green_reading < 250))
         {
             color = "Red";
         }
@@ -130,7 +133,7 @@ String determine_color(int* led_readings, int which_sensor)
         }
     } else {
         //Serial.print("hi\n");
-        //passenger side sensor
+        //passenger side sensor (sensor 2)
         if ((blue_reading > 2600) && (red_reading > 1400) && (green_reading > 80))
         {
             color = "Yellow";
