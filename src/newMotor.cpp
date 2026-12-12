@@ -20,27 +20,23 @@ float currAngle = 0.0;
 unsigned long lastTime = 0;
 
 // --- Tuning Constants ---
-constexpr float DEADBAND = 0.05;     // Ignore tiny noise (deg/s)
+constexpr float DEADBAND = 0.03;     // Ignore tiny noise (deg/s)
 constexpr float KP_STRAIGHT = 4.0;   // Steering correction strength
 constexpr float KP_TURN = 2.0;       // Turn deceleration strength
-constexpr int BASE_SPEED = 100;      // Base PWM speed (0 - 255)
+constexpr int BASE_SPEED = 120;      // Base PWM speed (0 - 255)
 
 
 void newMotor_setup() {
-//   Serial.begin(115200);
-  // while (!Serial);
-  Serial.println("Serial connected");
   Wire.begin(SDA_PIN, SCL_PIN); 
 
   // setting up motor pins
   motor_setup();
   driveStop();
-  Serial.println("Motor pins configured.");
 
   // Configure motor pins
   while(!mpu.begin()){
     Serial.println("Failed to find MPU6050!");
-    delay(1000);
+    delay(100);
   }
   Serial.println("MPU6050 Found!");
 
@@ -51,7 +47,7 @@ void newMotor_setup() {
   delay(50); // Let electronics settle
   calibrateGyro();
   lastTime = micros();
-  driveStop();
+  // driveStop();
 
   // --- Example Run ---
   // driveStraight(3000); // Drive straight for 3 seconds at 0 degrees
@@ -101,7 +97,7 @@ void updateAngle() {
 }
 
 // --- 3. Drive Straight Using Proportional Control ---
-void driveStraight(State *s) {
+void driveStraight(State *s) { // add to enter the pwm  
   static bool started = false;
   static float initAngle = 0.0f;
 
@@ -110,6 +106,7 @@ void driveStraight(State *s) {
   s->wallDetected = collision_avoidance_loop();
   if (s->wallDetected) {
     stopMotors();
+
     // driveBackward(150);
     // delay(500);
     // stopMotors();
@@ -227,14 +224,14 @@ void driveForward(int pwm){
 
 void driveBackward(int pwm){
   // motorPinReset();
-  // analogWrite(EN34, pwm);
-  // analogWrite(EN12, pwm);
-  // digitalWrite(a2, 0);
-  // digitalWrite(a4, 0);
-  // digitalWrite(a1, 1);
-  // digitalWrite(a3, 1);
+  analogWrite(EN34, pwm);
+  analogWrite(EN12, pwm);
+  digitalWrite(a2, 0);
+  digitalWrite(a4, 0);
+  digitalWrite(a1, 1);
+  digitalWrite(a3, 1);
 
-  driveStop();
+  // driveStop();
 
   return;
 }
