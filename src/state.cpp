@@ -19,7 +19,7 @@ unsigned long last_send_time = 0;
 void webSocketEvent(WStype_t type, uint8_t* payload, size_t length);
 void transmitMessage(char *txt);
 
-String wavyColor = "Red"; // "red" or "blue"
+String wavyColor = "Red"; // "Red" or "Blue"
 bool isLeft;
 
 state_func *state_functions[NUM_STATES] = {
@@ -142,14 +142,18 @@ void setup_websocket()
 
 void setup_state(State *s)
 {
-    isPartnerDemo = false;
+    pinMode(DEMO_SWITCH, INPUT);
+    pinMode(BOT_SWITCH, INPUT);
+
+    isPartnerDemo = digitalRead(DEMO_SWITCH) == 0;
+    botNum = 2 - digitalRead(BOT_SWITCH);
+
+    if (botNum == 1) wavyColor = "Blue";
+    else wavyColor = "Red";
+    isLeft = wavyColor == "Blue";
+
     state_ptr = s;
-
-    wavyColor = "blue";
-    isLeft = wavyColor == "blue";
-
-    state_ptr = s;
-
+    
     // set up RGB LED so it can indicate current state
     led.begin();
     led.setBrightness(LED_BRIGHTNESS);
