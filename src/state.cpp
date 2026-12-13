@@ -466,12 +466,28 @@ void setup_state(State *state)
     pinMode(DEMO_SWITCH, INPUT);
     pinMode(BOT_SWITCH, INPUT);
 
+    //IF isPartnerDemo is false, it is a solo demo.
+    //If true, it is the partner demo.
     isPartnerDemo = digitalRead(DEMO_SWITCH) == 0;
+    //BotNum either one or two
     botNum = 2 - digitalRead(BOT_SWITCH);
+    Serial.print("Partner demo is ");
+    if(isPartnerDemo) {
+        Serial.println("true");
+    } else {
+        Serial.println("false");
+    }
+    Serial.print("Bot number is ");
+    Serial.println(botNum);
 
-    if (botNum == 1) wavyColor = "Blue";
-    else wavyColor = "Red";
+    //Basing wavy lane color off of the canvas assignment. easy to switch in future
+    if (botNum == 1) wavyColor = "Red";
+    else wavyColor = "Blue";
     isLeft = wavyColor == "Blue";
+
+    //THIS INITIALIZES THE STATE AT ZERO. Don't remove it, it breaks the state
+    //loop
+    *state = {state0, 0, false, false, "Black"};
 
 
     // set up RGB LED so it can indicate current state
@@ -497,6 +513,7 @@ void loop_state(State *state)
 }
 
 // move forward until wall detected
+// same for both solo demos
 void state0(State *s) {
     Serial.println("in state0");
   s->isTransition = false;
@@ -513,6 +530,7 @@ void state0(State *s) {
 
 // turn around
 // note: assumes turn function is blocking
+// same for both solo demos
 void state1(State *s)
 {
     if (s->isTransition)
@@ -527,14 +545,32 @@ void state1(State *s)
 }
 
 // move forward until wavy lane found
+// bot 1: red lane, bot 2: blue lane
 void state2(State *s)
 {
-    if (s->currentColor == "Red")
+    //decide lane color based on bot number
+    //decide angle based on bot number
+    String lane_color;
+    float turnAngle;
+    //bot 2 solo demo seems to need a different delay when turning in this
+    //specific spot.
+    int this_delay;
+    if(botNum == 1) {
+        lane_color = "Red";
+        turnAngle = -70.0;
+        this_delay = 300;
+    } else {
+        lane_color = "Blue";
+        turnAngle = 90.0;
+        this_delay = 200;
+    }
+
+    if (s->currentColor == wavyColor)
     {
         //delay a little bit so that you are more centered on the lane
-        delay(300);
+        delay(this_delay);
         stopMotors();
-        turnToAngle(-70.0);
+        turnToAngle(turnAngle);
         change_state(s);
         s->wallDetected = false;
         return;
@@ -546,29 +582,44 @@ void state2(State *s)
 // follow wavy lane until wall detected
 void state3(State *s)
 {
+    String lane_color;
+    float turnAngle;
+    if(botNum == 1) {
+        lane_color = "Red";
+        turnAngle = -70.0;
+    } else {
+        lane_color = "Blue";
+        turnAngle = 70.0;
+    }
     s->isTransition = false;
 
     if (s->wallDetected)
     {
-        turnToAngle(-70.0);
+        turnToAngle(turnAngle);
         change_state(s);
         return;
     }
         
-    lane_following_loop("Red");
+    lane_following_loop(wavyColor);
     
 }
 
 // move forward until yellow lane found
 void state4(State *s)
 {
+    float turnAngle;
+    if(botNum == 1) {
+        turnAngle = -70.0;
+    } else {
+        turnAngle = 70.0;
+    }
     s->isTransition = false;
 
     if (s->currentColor == "Yellow")
     {
         delay(600);
         driveStop();
-        turnToAngle(-70.0);
+        turnToAngle(turnAngle);
         change_state(s);
         return;
     }
@@ -581,11 +632,17 @@ void state4(State *s)
 // follow yellow lane until wall detected
 void state5(State *s)
 {
+    float turnAngle;
+    if(botNum == 1) {
+        turnAngle = -90.0;
+    } else {
+        turnAngle = 90.0;
+    }
     s->isTransition = false;
 
     if (s->wallDetected)
     {
-        turnToAngle(-90.0);
+        turnToAngle(turnAngle);
         change_state(s);
         return;
     }

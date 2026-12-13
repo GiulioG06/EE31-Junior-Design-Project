@@ -70,8 +70,8 @@
 #define LED_BRIGHTNESS 32
 
 // 
-#define DEMO_SWITCH 48
-#define BOT_SWITCH 47
+#define DEMO_SWITCH 47
+#define BOT_SWITCH 21
 
 #define NUM_STATES 7
 

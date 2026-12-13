@@ -138,7 +138,7 @@ String determine_color(int* led_readings, int which_sensor)
         {
             color = "Yellow";
         }
-        else if ((blue_reading > 1500) && (red_reading > 200) && (green_reading > 380))
+        else if ((blue_reading > 1400) && (red_reading > 180) && (green_reading > 360))
         {
             color = "Blue";
         }
