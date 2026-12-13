@@ -562,7 +562,7 @@ void state4(State *s)
 
     if (s->currentColor == "Yellow")
     {
-        delay(300);
+        delay(600);
         driveStop();
         turnToAngle(-70.0);
         change_state(s);
