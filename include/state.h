@@ -69,6 +69,10 @@
 #define LED_PIN 38
 #define LED_BRIGHTNESS 32
 
+// 
+#define DEMO_SWITCH 48
+#define BOT_SWITCH 47
+
 #define NUM_STATES 7
 
 #define BOT1_SWITCH_TO_5 "bot2-red-lane-found"
