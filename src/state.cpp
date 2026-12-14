@@ -490,6 +490,7 @@ void setup_state(State *state)
     *state = {state0, 0, false, false, "Black"};
 
 
+
     // set up RGB LED so it can indicate current state
     led.begin();
     led.setBrightness(LED_BRIGHTNESS);
@@ -557,15 +558,15 @@ void state2(State *s)
     int this_delay;
     if(botNum == 1) {
         lane_color = "Red";
-        turnAngle = -70.0;
-        this_delay = 300;
+        turnAngle = -90.0;
+        this_delay = 500;
     } else {
         lane_color = "Blue";
         turnAngle = 90.0;
-        this_delay = 200;
+        this_delay = 500;
     }
 
-    if (s->currentColor == wavyColor)
+    if (s->currentColor == wavyColor)                                                                                                                                                           
     {
         //delay a little bit so that you are more centered on the lane
         delay(this_delay);

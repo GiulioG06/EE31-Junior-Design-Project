@@ -38,7 +38,7 @@
 
 // Adding delays between lighting changes and sensor measurements gives the
 // Photodetector time to settle
-#define SENSOR_DELAY 5
+#define SENSOR_DELAY 3
 
 // Take many samples and average them to reduce noise
 const int NUM_SAMPLES = 20;

@@ -43,18 +43,18 @@ void lane_following_loop(String lane_color) {
 
 
     //If we don't detect a color on one side, turn towards that color
-    if (colors[0] != lane_color) {
-        steerLeft(110, 50);
+    if ((colors[0] != lane_color) && (colors[1] == lane_color) ) {
+        steerLeft(90, 50);
         // steerLeft(75, 25);  // when5V into motors -- 125, 50
         //driveForward(150);
         Serial.println("turning left");
-    } else if (colors[1] != lane_color) {
-        steerRight(110, 50);
+    } else if ((colors[1] != lane_color) && (colors[0] == lane_color)) {
+        steerRight(90, 50);
         // steerRight(75, 25); // when5V into motors -- 125, 50
         //driveForward(150);
         Serial.println("turning right");
     } else if ((colors[0] == colors[1]) and lane_color) {
-        driveForward(110);
+        driveForward(90);
         // driveForward(75); // when5V into motors -- 110
         Serial.println("going forward");
     }
@@ -63,6 +63,8 @@ void lane_following_loop(String lane_color) {
     //     turnToAngle(15);
     // }
     else{
-        // do nothing for now but change later
+        //This is a stopgap fix. usually, when we lose the lane, we lose it 
+        //turning to the right. so turn it back to the left if that happens.
+        steerRight(110, 50);
     }
 }
