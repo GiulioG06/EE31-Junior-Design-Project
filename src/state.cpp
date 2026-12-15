@@ -352,6 +352,8 @@ bool isPartnerDemo;
 int botNum;
 bool bot2_startmessage_received = false;
 bool bot2_redlanefound_sent = false;
+bool bot2_startyellow_received = false;
+bool bot2_returned_sent = false;
 int time_since_last_message_test = 0;
 
 void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
@@ -647,23 +649,25 @@ void state3(State *s)
             transmitMessage(BOT1_SWITCH_TO_5);
         }
 
-        if(botNum == 2) {
-            lane_color = "Red";
-            turnAngle = -70.0;
-        } else {
-            lane_color = "Blue";
-            turnAngle = 70.0;
-        }
-        s->isTransition = false;
+        if(BOT1_ACK) {
+            if(botNum == 2) {
+                lane_color = "Red";
+                turnAngle = -70.0;
+            } else {
+                lane_color = "Blue";
+                turnAngle = 70.0;
+            }
+            s->isTransition = false;
 
-        if (s->wallDetected)
-        {
-            turnToAngle(turnAngle);
-            change_state(s);
-            return;
+            if (s->wallDetected)
+            {
+                turnToAngle(turnAngle);
+                change_state(s);
+                return;
+            }
+                
+            lane_following_loop(wavyColor);
         }
-            
-        lane_following_loop(wavyColor);
     }
     
 }
@@ -696,37 +700,77 @@ void state4(State *s)
 // follow yellow lane until wall detected
 void state5(State *s)
 {
-    driveForward(100);
-    float turnAngle;
-    if(botNum == 2) {
-        turnAngle = -90.0;
-    } else {
-        turnAngle = 90.0;
-    }
-    s->isTransition = false;
+    if (!isPartnerDemo) {
+        driveForward(100);
+        float turnAngle;
+        if(botNum == 2) {
+            turnAngle = -90.0;
+        } else {
+            turnAngle = 90.0;
+        }
+        s->isTransition = false;
 
-    if (s->wallDetected)
-    {
-        turnToAngle(turnAngle);
-        change_state(s);
-        return;
-    }
+        if (s->wallDetected)
+        {
+            turnToAngle(turnAngle);
+            change_state(s);
+            return;
+        }
 
-    lane_following_loop("Yellow");
+        lane_following_loop("Yellow");
+    }
+    else {
+        if(bot2_startyellow_received) {
+            driveForward(100);
+            float turnAngle;
+            if(botNum == 2) {
+                turnAngle = -90.0;
+            } else {
+                turnAngle = 90.0;
+            }
+            s->isTransition = false;
+
+            if (s->wallDetected)
+            {
+                turnToAngle(turnAngle);
+                change_state(s);
+                return;
+            }
+
+            lane_following_loop("Yellow");
+        }
+    }
 }
 
 // return to original spot
 void state6(State *s)
 {
-    s->isTransition = false;
+    if (!isPartnerDemo) {
+        s->isTransition = false;
 
-    if (s->wallDetected)
-    {
-        driveStop();
-        return;
+        if (s->wallDetected)
+        {
+            driveStop();
+            return;
+        }
+
+        driveForward(100);
     }
 
-    driveForward(100);
+    else {
+        s->isTransition = false;
+
+        if (s->wallDetected)
+        {
+            driveStop();
+            return;
+        }
+
+        driveForward(100);
+        if (!bot2_returned_sent) {
+            transmitMessage(BOT2_RETURNED);
+        }
+    }
 }
 
 // go to next state
