@@ -350,6 +350,9 @@ state_func *state_functions[NUM_STATES] = {
 
 bool isPartnerDemo;
 int botNum;
+bool bot2_startmessage_received = false;
+bool bot2_redlanefound_sent = false;
+int time_since_last_message_test = 0;
 
 void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
 {
@@ -396,12 +399,15 @@ void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
                     {
                         //state.currentState = 5;
                         //state.nextState = state_functions[state.currentState];
+
                     }
                 }
                 else
                 {
                     if (message.indexOf(BOT2_SWITCH_TO_0) >= 0)
                     {
+                        Serial.println("recieved bot2_startmessage");
+                        bot2_startmessage_received = true;
                         //state.currentState = 0;
                         //state.nextState = state_functions[state.currentState];
                     }
@@ -432,9 +438,16 @@ void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
 
 void transmitMessage(char *txt)
 {
-    if (authenticated)
-    {
-        webSocket.sendTXT(txt);
+    Serial.println("in transmitMessage");
+    if (millis() - time_since_last_message_test > 5000) {
+        time_since_last_message_test = millis();
+        if (authenticated)
+        {
+            Serial.print("sent ");
+            Serial.print(txt);
+            webSocket.sendTXT(txt);
+        }
+
     }
 }
 
@@ -499,9 +512,10 @@ void setup_state(State *state)
 
 void loop_state(State *state)
 {
-    // webSocket.loop();
+     webSocket.loop();
 
-    Serial.println("in state loop!");
+    //Serial.println("in state loop!");
+    transmitMessage(BOT2_SWITCH_TO_0);
 
     if (state->nextState)
     {
@@ -515,18 +529,37 @@ void loop_state(State *state)
 
 // move forward until wall detected
 // same for both solo demos
+
+
 void state0(State *s) {
-    Serial.println("in state0");
-  s->isTransition = false;
+    if(!isPartnerDemo) {
+        //if solo demo, just drive straight until wall detected
+            Serial.println("in state0");
+        s->isTransition = false;
 
-  if (s->wallDetected) {
-    Serial.println("Wall detected in state 0");
-    stopMotors();
-    change_state(s);
-    return;
-  }
+    if (s->wallDetected) {
+        Serial.println("Wall detected in state 0");
+        stopMotors();
+        change_state(s);
+        return;
+    }
 
-  driveStraight(s);
+    driveStraight(s);
+    } else {
+        //if partner demo, wait until we recieve the start message and then go
+        if(bot2_startmessage_received) {
+            Serial.println("in state0");
+            s->isTransition = false;
+
+            if (s->wallDetected) {
+                Serial.println("Wall detected in state 0");
+                stopMotors();
+                change_state(s);
+                return;
+            }
+            driveStraight(s);
+        }
+    }
 }
 
 // turn around
@@ -586,23 +619,49 @@ void state3(State *s)
 {
     String lane_color;
     float turnAngle;
-    if(botNum == 1) {
-        lane_color = "Red";
-        turnAngle = -70.0;
-    } else {
-        lane_color = "Blue";
-        turnAngle = 70.0;
-    }
-    s->isTransition = false;
+    
+    if (!isPartnerDemo) {
+        if(botNum == 1) {
+            lane_color = "Red";
+            turnAngle = -70.0;
+        } else {
+            lane_color = "Blue";
+            turnAngle = 70.0;
+        }
+        s->isTransition = false;
 
-    if (s->wallDetected)
-    {
-        turnToAngle(turnAngle);
-        change_state(s);
-        return;
+        if (s->wallDetected)
+        {
+            turnToAngle(turnAngle);
+            change_state(s);
+            return;
+        }
+            
+        lane_following_loop(wavyColor);
     }
-        
-    lane_following_loop(wavyColor);
+    else {
+        if(!bot2_redlanefound_sent) {
+            transmitMessage(BOT1_SWITCH_TO_5);
+        }
+
+        if(botNum == 1) {
+            lane_color = "Red";
+            turnAngle = -70.0;
+        } else {
+            lane_color = "Blue";
+            turnAngle = 70.0;
+        }
+        s->isTransition = false;
+
+        if (s->wallDetected)
+        {
+            turnToAngle(turnAngle);
+            change_state(s);
+            return;
+        }
+            
+        lane_following_loop(wavyColor);
+    }
     
 }
 

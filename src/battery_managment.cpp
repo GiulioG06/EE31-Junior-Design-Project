@@ -37,9 +37,9 @@ void read_and_display_voltage() {
   float sensorValue = analogRead(BATTERY_PIN);
   float rawVoltage = (sensorValue / 4095) * 3.3; 
   float batteryVoltage = (rawVoltage * DIVIDER_RATIO) + 0.5;
-  Serial.print("Battery Voltage: ");
-  Serial.print(batteryVoltage);
-  Serial.println(" V");
+  //Serial.print("Battery Voltage: ");
+  //Serial.print(batteryVoltage);
+  //Serial.println(" V");
 
   // Calculate low battery warning
   bool batteryIndicator = false;

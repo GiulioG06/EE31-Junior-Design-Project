@@ -113,6 +113,7 @@ const uint32_t colors[NUM_STATES] = {
     0xff0000, 0xff6700, 0xffc40c, 0x00ff00, 0x0000ff, 0x541388, 0xe0218a};
 
 void setup_state(State *state);
+void setup_websocket();
 void loop_state(State *state);
 void change_state(State *state);
 

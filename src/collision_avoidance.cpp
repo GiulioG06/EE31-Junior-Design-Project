@@ -36,8 +36,8 @@ bool collision_avoidance_loop()
 {
     // read from IR sensor
     int adcReading = read_ir_sensor();
-    Serial.print("IR Reading: ");
-    Serial.println(adcReading);
+    //Serial.print("IR Reading: ");
+    //Serial.println(adcReading);
 
     // determine 
     bool collisionDetected = adcReading >= 2000;

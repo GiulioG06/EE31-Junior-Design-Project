@@ -43,9 +43,10 @@ void setup() {
     battery_managment_setup();
     newMotor_setup();
 
+   setup_websocket();
     setup_state(&state);
 
-    //websockets_ee31_setup();
+ 
 
     // steerLeft(150, 40);
     // delay(3000);
@@ -62,14 +63,14 @@ void setup() {
 
 //Loop function
 void loop() {
-    Serial.println("Loopin------------------------------------");
+    //Serial.println("Loopin------------------------------------");
 
-    Serial.print("CPU Freq (MHz): ");
-    Serial.println(ESP.getCpuFreqMHz());
+    //Serial.print("CPU Freq (MHz): ");
+    //Serial.println(ESP.getCpuFreqMHz());
     
     String colors[2];
 
-    Serial.println("curr color = " + state.currentColor);
+    //Serial.println("curr color = " + state.currentColor);
     updateAngle();
 
     state.wallDetected = collision_avoidance_loop();
