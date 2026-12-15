@@ -563,7 +563,7 @@ void state2(State *s)
     } else {
         lane_color = "Blue";
         turnAngle = 90.0;
-        this_delay = 500;
+        this_delay = 700;
     }
 
     if (s->currentColor == wavyColor)                                                                                                                                                           
@@ -577,7 +577,8 @@ void state2(State *s)
         return;
     }
 
-    driveStraight(s);
+    //driveStraight(s);
+    driveForward(92);
 }
 
 // follow wavy lane until wall detected
@@ -612,7 +613,7 @@ void state4(State *s)
     if(botNum == 1) {
         turnAngle = -70.0;
     } else {
-        turnAngle = 70.0;
+        turnAngle = 110.0;
     }
     s->isTransition = false;
 
@@ -626,13 +627,14 @@ void state4(State *s)
     }
 
     // driveStraight(s);
-    driveForward(85);
+    driveForward(90);
     
 }
 
 // follow yellow lane until wall detected
 void state5(State *s)
 {
+    driveForward(100);
     float turnAngle;
     if(botNum == 1) {
         turnAngle = -90.0;

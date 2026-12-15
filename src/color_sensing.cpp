@@ -136,14 +136,14 @@ String determine_color(int* led_readings, int which_sensor)
     } else {
         //Serial.print("hi\n");
         //passenger side sensor (sensor 2)
-        if ((blue_reading > 1800) && (red_reading > 1000) && (green_reading > 50))
+        if ((blue_reading > 1700) && (red_reading > 1000) && (green_reading > 50))
         {
             color = "Yellow";
         }
         //else if ((blue_reading > 1100) && (red_reading > 140) && (green_reading > 330))
         //below good
         //else if ((blue_reading > 500) && (blue_reading < 1700) && (red_reading > 0) && (red_reading < 1000) && (green_reading > 0))
-        else if ((blue_reading > 500) && (blue_reading < 1700) && (red_reading > 0) && (red_reading < 1000) && (green_reading > 0))
+        else if ((blue_reading > 500) && (blue_reading < 1700) && (red_reading > 0) && (red_reading < 1000) && (green_reading > 100))
         {
             color = "Blue";
         }
