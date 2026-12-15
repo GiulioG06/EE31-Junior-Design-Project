@@ -493,8 +493,10 @@ void setup_state(State *state)
     Serial.print("Bot number is ");
     Serial.println(botNum);
 
-    //Basing wavy lane color off of the canvas assignment. easy to switch in future
-    if (botNum == 1) wavyColor = "Red";
+    //Basing wavy lane color off of the SLIDES.
+    //bot 1 follows the blue line for wavy following
+    //bot 2 follows the red  line for wavy following
+    if (botNum == 2) wavyColor = "Red";
     else wavyColor = "Blue";
     isLeft = wavyColor == "Blue";
 
@@ -589,7 +591,7 @@ void state2(State *s)
     //bot 2 solo demo seems to need a different delay when turning in this
     //specific spot.
     int this_delay;
-    if(botNum == 1) {
+    if(botNum == 2) {
         lane_color = "Red";
         turnAngle = -90.0;
         this_delay = 500;
@@ -621,7 +623,8 @@ void state3(State *s)
     float turnAngle;
     
     if (!isPartnerDemo) {
-        if(botNum == 1) {
+        //botnum 2 means you're following the red line
+        if(botNum == 2) {
             lane_color = "Red";
             turnAngle = -70.0;
         } else {
@@ -644,7 +647,7 @@ void state3(State *s)
             transmitMessage(BOT1_SWITCH_TO_5);
         }
 
-        if(botNum == 1) {
+        if(botNum == 2) {
             lane_color = "Red";
             turnAngle = -70.0;
         } else {
@@ -669,7 +672,7 @@ void state3(State *s)
 void state4(State *s)
 {
     float turnAngle;
-    if(botNum == 1) {
+    if(botNum == 2) {
         turnAngle = -70.0;
     } else {
         turnAngle = 110.0;
@@ -695,7 +698,7 @@ void state5(State *s)
 {
     driveForward(100);
     float turnAngle;
-    if(botNum == 1) {
+    if(botNum == 2) {
         turnAngle = -90.0;
     } else {
         turnAngle = 90.0;
