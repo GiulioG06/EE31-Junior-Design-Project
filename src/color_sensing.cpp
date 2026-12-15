@@ -49,7 +49,7 @@ void loop_color_sensing(String* colors)
             colors[ii] = determine_color(led_readings, ii);
         }
 
-         print_results(ii, led_readings, colors[ii]);
+         //print_results(ii, led_readings, colors[ii]);
     }
 
     // indicate color sensing result with the LEDs

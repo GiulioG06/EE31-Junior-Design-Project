@@ -350,10 +350,23 @@ state_func *state_functions[NUM_STATES] = {
 
 bool isPartnerDemo;
 int botNum;
+
+//*****BOOLEAN CHECKS FOR WEBSOCKET MESSAGES*****
+
+//have we(bot 2) recieved the start messaged from bot 1?
 bool bot2_startmessage_received = false;
+
+//have we (bot 2) sent the message to bot 1 that we've found the red lane?
 bool bot2_redlanefound_sent = false;
+
+//have we (bot 2) recieved bot 1's message that we can start moving down
+//the yellow lane?
 bool bot2_startyellow_received = false;
+
+//have we (bot 2) told bot 1 that we've returned to our starting position?
 bool bot2_returned_sent = false;
+
+//**********************************************
 int time_since_last_message_test = 0;
 
 void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
@@ -415,6 +428,8 @@ void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
                     }
                     if (message.indexOf(BOT2_SWITCH_TO_6))
                     {
+                        Serial.println("recieved bot2_startyellow_received");
+                        bot2_startyellow_received = true;
                         //state.currentState = 6;
                         //state.nextState = state_functions[state.currentState];
                     }
@@ -440,7 +455,6 @@ void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
 
 void transmitMessage(char *txt)
 {
-    Serial.println("in transmitMessage");
     if (millis() - time_since_last_message_test > 5000) {
         time_since_last_message_test = millis();
         if (authenticated)
@@ -519,7 +533,17 @@ void loop_state(State *state)
      webSocket.loop();
 
     //Serial.println("in state loop!");
-    transmitMessage(BOT2_SWITCH_TO_0);
+
+    //************//************//************//************//*********** */
+    //test: "echo" messages that we need to detect. (for testing without BC)
+    if(!bot2_startmessage_received) {
+        transmitMessage(BOT2_SWITCH_TO_0);
+    } else if (!bot2_startyellow_received){
+        transmitMessage(BOT2_SWITCH_TO_6);
+    } else if(!bot2_returned_sent) {
+        transmitMessage(BOT2_RETURNED);
+    }
+    //************//************//************//************//*********** */
 
     if (state->nextState)
     {
@@ -538,7 +562,7 @@ void loop_state(State *state)
 void state0(State *s) {
     if(!isPartnerDemo) {
         //if solo demo, just drive straight until wall detected
-            Serial.println("in state0");
+            //Serial.println("in state0");
         s->isTransition = false;
 
     if (s->wallDetected) {
@@ -550,7 +574,8 @@ void state0(State *s) {
 
     driveStraight(s);
     } else {
-        //if partner demo, wait until we recieve the start message and then go
+        //if partner demo, if bot2, if we recieve the start message, start
+        //if no start message recieved, do nothign 
         if(bot2_startmessage_received) {
             Serial.println("in state0");
             s->isTransition = false;
@@ -649,30 +674,34 @@ void state3(State *s)
             transmitMessage(BOT1_SWITCH_TO_5);
         }
 
-        if(BOT1_ACK) {
-            if(botNum == 2) {
-                lane_color = "Red";
-                turnAngle = -70.0;
-            } else {
-                lane_color = "Blue";
-                turnAngle = 70.0;
-            }
-            s->isTransition = false;
+        //this ack check is only needed after we finish moving down the red
+        //lane. also BOT1_ACK is a string not a boolean
+        //if(BOT1_ACK) {
 
-            if (s->wallDetected)
-            {
-                turnToAngle(turnAngle);
-                change_state(s);
-                return;
-            }
-                
-            lane_following_loop(wavyColor);
+        if(botNum == 2) {
+            lane_color = "Red";
+            turnAngle = -70.0;
+        } else {
+            lane_color = "Blue";
+            turnAngle = 70.0;
         }
+        s->isTransition = false;
+
+        if (s->wallDetected)
+        {
+            turnToAngle(turnAngle);
+            change_state(s);
+            return;
+        }
+            
+        lane_following_loop(wavyColor);
+        //}
     }
     
 }
 
 // move forward until yellow lane found
+// partner: wait for ACK first
 void state4(State *s)
 {
     float turnAngle;
@@ -767,8 +796,12 @@ void state6(State *s)
         }
 
         driveForward(100);
-        if (!bot2_returned_sent) {
-            transmitMessage(BOT2_RETURNED);
+        //if we hit a wall, we're back at the start. send a message that we 
+        //got there.
+        if(s->wallDetected) {
+            if (!bot2_returned_sent) {
+                transmitMessage(BOT2_RETURNED);
+            }
         }
     }
 }
