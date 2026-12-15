@@ -83,6 +83,8 @@
 #define BOT1_ACK "bot1-ack"
 #define BOT2_ACK "bot2-ack"
 
+#define FAKE_BOT1 0
+
 struct State;
 typedef void state_func(State *state);
 

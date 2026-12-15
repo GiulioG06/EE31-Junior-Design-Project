@@ -27,7 +27,7 @@ void collision_avoidance_setup()
 
     // TODO: ensure that IR LED is turned off when necessary for partner demo
     //not doing collision avoidance now
-    digitalWrite(IR_LED_PIN, 1);
+    digitalWrite(IR_LED_PIN, 0);
     Serial.println("finsihed setting up collision avoidance!");
 }
 

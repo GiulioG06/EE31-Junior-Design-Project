@@ -1,329 +1,7 @@
-// #include "state.h"
-// #include "newMotor.h"
-// #include "lane_following.h"
-
-// Adafruit_NeoPixel led(NUM_LEDS, LED_PIN, NEO_GRB + NEO_KHZ800);
-
-// const char* WIFI_SSID = SECRET_SSID;
-// const char* WIFI_PASSWORD = SECRET_PASS;
-
-// const char* SERVER_IP = "10.5.9.24";  // IP of server ESP32
-// const uint16_t SERVER_PORT = 80;
-// const char* SERVER_PATH = "/ws";
-
-// WebSocketsClient webSocket;
-// const char *CLIENT_ID = "E40H1U59N3VT";
-// bool authenticated = false;
-// unsigned long last_send_time = 0;
-
-// void webSocketEvent(WStype_t type, uint8_t* payload, size_t length);
-// void transmitMessage(char *txt);
-
-// String wavyColor = "Red"; // "red" or "blue"
-// bool isLeft;
-
-// state_func *state_functions[NUM_STATES] = {
-//     state0, state1, state2, state3, state4, state5, state6};
-// State *state_ptr;
-
-// bool isPartnerDemo;
-// int botNum;
-
-// void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
-// {
-//     switch (type)
-//     {
-//         case WStype_CONNECTED:
-//             Serial.println("Connected to WebSocket server");
-
-//             // First message must be an approved ID!
-//             webSocket.sendTXT(CLIENT_ID);
-//             break;
-
-//         case WStype_TEXT:
-//         {
-//             String message;
-
-//             for (size_t i = 0; i < length; i++)
-//             {
-//                 message += (char)payload[i];
-//             }
-
-//             Serial.print("Received: ");
-//             Serial.println(message);
-
-//             if (message.indexOf("\"authenticated\"") >= 0 &&
-//                 message.indexOf("\"ok\"") >= 0)
-//             {
-//                 authenticated = true;
-//                 Serial.println("Client authenticated");
-//             }
-
-//             if (message.indexOf("\"error\"") >= 0) 
-//             {
-//                 authenticated = false;
-//                 Serial.println("Authentication failed");
-//             }
-
-//             //Partner demo messages - recieving ESP32 state switching cases
-//             if (isPartnerDemo)
-//             {
-//                 if (botNum == 1)
-//                 {
-//                     //Check the Bot 1 commands
-//                     if (message.indexOf(BOT1_SWITCH_TO_5) >= 0)
-//                     {
-//                         state_ptr->currentState = 5;
-//                         state_ptr->nextState = state_functions[state_ptr->currentState];
-//                         transmitMessage(BOT1_ACK);
-//                     }
-//                 }
-//                 else
-//                 {
-//                     //Checjk the bot 2 commands
-//                     if (message.indexOf(BOT2_SWITCH_TO_0) >= 0)
-//                     {
-//                         state_ptr->currentState = 0;
-//                         state_ptr->nextState = state_functions[state_ptr->currentState];
-//                     }
-//                     if (message.indexOf(BOT2_SWITCH_TO_6))
-//                     {
-//                         state_ptr->currentState = 6;
-//                         state_ptr->nextState = state_functions[state_ptr->currentState];
-//                     }
-//                 }
-//             }
-
-//             break;
-//         }
-
-//         case WStype_DISCONNECTED:
-//             authenticated = false;
-//             Serial.println("Disconnected");
-//             break;
-
-//         case WStype_ERROR:
-//             Serial.println("WebSocket error");
-//             break;
-
-//         default:
-//         break;
-//     }
-// }
-
-// void transmitMessage(char *txt)
-// {
-//     if (authenticated)
-//     {
-//         webSocket.sendTXT(txt);
-//     }
-// }
-
-// void setup_websocket()
-// {
-//     Serial.println("Websocket settings up...");
-//     WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-
-//     while (WiFi.status() != WL_CONNECTED) {
-//         delay(50);
-//         Serial.print(".");
-//     }
-
-//     Serial.println();
-//     Serial.println("Wi-Fi connected");
-
-//     webSocket.begin(
-//         SERVER_IP,
-//         SERVER_PORT,
-//         SERVER_PATH
-//     );
-
-//     webSocket.onEvent(webSocketEvent);
-//     webSocket.setReconnectInterval(5000);
-//     webSocket.enableHeartbeat(15000, 3000, 2);
-
-//     Serial.println("Websocket Setup Complete");
-// }
-
-// void setup_state(State *s)
-// {
-//     //change if we are doing partner demo
-//     isPartnerDemo = false;
-//     state_ptr = s;
-
-//     wavyColor = "blue";
-//     isLeft = wavyColor == "blue";
-
-//     state_ptr = s;
-
-//     // set up RGB LED so it can indicate current state
-//     led.begin();
-//     led.setBrightness(LED_BRIGHTNESS);
-//     led.show();
-// }
-
-// void loop_state()
-// {
-//     Serial.println("looping state...");
-//     //poll the WebSocket server for a message
-//      //webSocket.loop();
-
-//     if (state_ptr->nextState)
-//     {
-//         state_ptr->nextState(state_ptr);
-
-//         // update LED colors
-//     if (state_ptr->currentColor == "Red")
-//     {
-//     led.setPixelColor(0, 0xff0000);
-//     }
-//     else if (state_ptr->currentColor == "Yellow")
-//     {
-//     led.setPixelColor(0, 0x00ff00);
-//     }
-//     else if (state_ptr->currentColor == "Blue")
-//     {
-//     led.setPixelColor(0, 0x0000ff);
-//     }
-//     else
-//     {
-//     led.setPixelColor(0, 0xffffff);
-//     }
-//     led.show();
-//     }
-// }
-
-// // move forward until wall detected
-// void state0(State *s) {
-//   s->isTransition = false;
-
-//   if (s->wallDetected) {
-//     Serial.println("Wall detected in state 0");
-//     stopMotors();
-//     change_state(s);
-//     return;
-//   }
-
-//   driveStraight(s);
-// }
-
-// // turn around
-// // note: assumes turn function is blocking
-// void state1(State *s)
-// {
-//     if (s->isTransition)
-//     {
-//         Serial.println("Transitioning to state 1");
-//         Serial.println("Spinning 180 degrees");
-//         turnToAngle(180.0);
-//     }
-//     s->isTransition = false;
-//     change_state(s);
-// }
-
-// // move forward until wavy lane found
-// void state2(State *s)
-// {
-//     if (s->currentColor == "Red")
-//     {
-//         if (isPartnerDemo)
-//         {
-//             if (botNum == 1) transmitMessage(BOT2_SWITCH_TO_0);
-//             else transmitMessage(BOT1_SWITCH_TO_5);
-//         }
-//         stopMotors();
-//         turnToAngle(-70.0);
-//         change_state(s);
-//         return;
-//     }
-
-//     driveStraight(s);
-// }
-
-// // follow wavy lane until wall detected
-// void state3(State *s)
-// {
-//     s->isTransition = false;
-
-//     if (s->wallDetected)
-//     {
-//         turnToAngle(-90.0);
-//         change_state(s);
-//         return;
-//     }
-    
-//     lane_following_loop("Red");
-    
-// }
-
-// // move forward until yellow lane found
-// void state4(State *s)
-// {
-//     s->isTransition = false;
-
-//     if (s->currentColor == "Yellow")
-//     {
-//         turnToAngle(-90.0);
-//         change_state(s);
-//         return;
-//     }
-
-//     driveStraight(s);
-    
-// }
-
-// // follow yellow lane until wall detected
-// void state5(State *s)
-// {
-//     s->isTransition = false;
-
-//     if (s->wallDetected)
-//     {
-//         turnToAngle(-90.0);
-//         change_state(s);
-//         return;
-//     }
-
-//     lane_following_loop("Yellow");
-// }
-
-// // return to original spot
-// void state6(State *s)
-// {
-//     s->isTransition = false;
-
-//     if (s->wallDetected)
-//     {
-//         driveStop();
-//         if (isPartnerDemo)
-//         {
-//             if (botNum == 1) transmitMessage("bot1-returned");
-//             else transmitMessage("bot2-returned");
-//         }
-//         return;
-//     }
-
-//     driveForward(100);
-// }
-
-// // go to next state
-// void change_state(State *s)
-// {
-//     s->currentState++;
-//     s->nextState = state_functions[s->currentState];
-//     s->isTransition = true;
-// }
-
-
-/*
-
-* LDKFSJ:KLSDJF:LKSJD:LKJSDLKFJ:KLSJD:LFJ:SLDJFLDSJLJ:LSDFJ:LKSJDLFJS
-
-*/
-
 #include "state.h"
 #include "newMotor.h"
 #include "lane_following.h"
+#include "collision_avoidance.h"
 
 Adafruit_NeoPixel led(NUM_LEDS, LED_PIN, NEO_GRB + NEO_KHZ800);
 
@@ -339,8 +17,11 @@ const char *CLIENT_ID = "E40H1U59N3VT";
 bool authenticated = false;
 unsigned long last_send_time = 0;
 
+int time_since_wavy_following_start = 0;
+bool wavy_following_started = false;
+
 void webSocketEvent(WStype_t type, uint8_t* payload, size_t length);
-void transmitMessage(char *txt);
+bool transmitMessage(const char *txt);
 
 String wavyColor = "Red"; // "Red" or "Blue"
 bool isLeft;
@@ -353,18 +34,32 @@ int botNum;
 
 //*****BOOLEAN CHECKS FOR WEBSOCKET MESSAGES*****
 
-//have we(bot 2) recieved the start messaged from bot 1?
+// have we (bot 2) recieved the start messaged from bot 1?
 bool bot2_startmessage_received = false;
 
-//have we (bot 2) sent the message to bot 1 that we've found the red lane?
+// have we (bot 2) sent the message to bot 1 that we've found the red lane?
 bool bot2_redlanefound_sent = false;
 
-//have we (bot 2) recieved bot 1's message that we can start moving down
-//the yellow lane?
+// have we (bot 2) recieved bot 1's message that we can start moving down
+// the yellow lane?
 bool bot2_startyellow_received = false;
 
-//have we (bot 2) told bot 1 that we've returned to our starting position?
+// have we (bot 2) told bot 1 that we've returned to our starting position?
 bool bot2_returned_sent = false;
+
+// have we (bot 2) recieved bot 2's message that we can star moving down
+// the yellow lane?
+bool bot1_ack_received = false;
+
+bool bot2_ack_received = false;
+
+bool bot1_bluelanefound_sent = false;
+
+bool bot1_returned_sent = false;
+
+bool bot1_has_acked_bot2_return = false;
+
+bool bot1_startyellow_received = false;
 
 //**********************************************
 int time_since_last_message_test = 0;
@@ -412,6 +107,8 @@ void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
                 {
                     if (message.indexOf(BOT1_SWITCH_TO_5) >= 0)
                     {
+                        transmitMessage(BOT1_ACK);
+                        bot1_startyellow_received = true;
                         //state.currentState = 5;
                         //state.nextState = state_functions[state.currentState];
 
@@ -426,12 +123,18 @@ void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
                         //state.currentState = 0;
                         //state.nextState = state_functions[state.currentState];
                     }
-                    if (message.indexOf(BOT2_SWITCH_TO_6))
+                    if (message.indexOf(BOT2_SWITCH_TO_6) >= 0)
                     {
                         Serial.println("recieved bot2_startyellow_received");
                         bot2_startyellow_received = true;
                         //state.currentState = 6;
                         //state.nextState = state_functions[state.currentState];
+                    }
+
+                    if (message.indexOf(BOT1_ACK) >= 0)
+                    {
+                        Serial.println("recieved bot1_ack_received");
+                        bot1_ack_received = true;
                     }
                 }
             }
@@ -453,18 +156,20 @@ void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
     }
 }
 
-void transmitMessage(char *txt)
+bool transmitMessage(const char *txt)
 {
-    if (millis() - time_since_last_message_test > 5000) {
-        time_since_last_message_test = millis();
-        if (authenticated)
-        {
-            Serial.print("sent ");
-            Serial.print(txt);
-            webSocket.sendTXT(txt);
-        }
-
+    if (!authenticated) {
+        Serial.println("Not authenticated, cannot send message");
+        return false;
     }
+    if (millis() - time_since_last_message_test <= 5000) {
+        return false;
+    }
+
+    time_since_last_message_test = millis();
+    Serial.print("Sent ");
+    Serial.println(txt);
+    return webSocket.sendTXT(txt);
 }
 
 void setup_websocket()
@@ -488,6 +193,17 @@ void setup_websocket()
     webSocket.onEvent(webSocketEvent);
     webSocket.setReconnectInterval(5000);
     webSocket.enableHeartbeat(15000, 3000, 2);
+}
+
+void ledSignal() {
+    for (int i = 0; i < 3; i++) {
+        led.setPixelColor(0, 0xffffff); // White
+        led.show();
+        delay(150);
+        led.setPixelColor(0, 0);
+        led.show();
+        delay(150);
+    }
 }
 
 void setup_state(State *state)
@@ -523,9 +239,9 @@ void setup_state(State *state)
 
 
     // set up RGB LED so it can indicate current state
-    led.begin();
-    led.setBrightness(LED_BRIGHTNESS);
-    led.show();
+    //led.begin();
+    //led.setBrightness(LED_BRIGHTNESS);
+    //led.show();
 }
 
 void loop_state(State *state)
@@ -536,12 +252,21 @@ void loop_state(State *state)
 
     //************//************//************//************//*********** */
     //test: "echo" messages that we need to detect. (for testing without BC)
-    if(!bot2_startmessage_received) {
-        transmitMessage(BOT2_SWITCH_TO_0);
-    } else if (!bot2_startyellow_received){
-        transmitMessage(BOT2_SWITCH_TO_6);
-    } else if(!bot2_returned_sent) {
-        transmitMessage(BOT2_RETURNED);
+    if (FAKE_BOT1) {
+        static unsigned long last_fake_message = 0;
+        if (isPartnerDemo && botNum == 2 && authenticated && millis() - last_fake_message > 5000) {
+            last_fake_message = millis();
+            if (!bot2_startmessage_received) {
+                webSocket.sendTXT(BOT2_SWITCH_TO_0);
+                Serial.println("FAKE: Sending BOT2_SWITCH_TO_0");
+            } else if (state->nextState == state4 && !bot1_ack_received) {
+                webSocket.sendTXT(BOT1_ACK);
+                Serial.println("FAKE: Sending BOT1_ACK");
+            } else if (state->nextState == state5 && !bot2_startyellow_received) {
+                webSocket.sendTXT(BOT2_SWITCH_TO_6);
+                Serial.println("FAKE: Sending BOT2_SWITCH_TO_6");
+            }
+        }
     }
     //************//************//************//************//*********** */
 
@@ -550,8 +275,8 @@ void loop_state(State *state)
         state->nextState(state);
 
         // update LED colors
-        led.setPixelColor(0, colors[state->currentState]);
-        led.show();
+        //led.setPixelColor(0, colors[state->currentState]);
+        //led.show();
     }
 }
 
@@ -561,23 +286,30 @@ void loop_state(State *state)
 
 void state0(State *s) {
     if(!isPartnerDemo) {
+        digitalWrite(IR_LED_PIN, 1);
         //if solo demo, just drive straight until wall detected
             //Serial.println("in state0");
         s->isTransition = false;
 
-    if (s->wallDetected) {
-        Serial.println("Wall detected in state 0");
-        stopMotors();
-        change_state(s);
-        return;
-    }
+        if (s->wallDetected) {
+            Serial.println("Wall detected in state 0");
+            stopMotors();
+            change_state(s);
+            return;
+        }
 
-    driveStraight(s);
+        driveStraight(s);
     } else {
         //if partner demo, if bot2, if we recieve the start message, start
-        //if no start message recieved, do nothign 
-        if(bot2_startmessage_received) {
-            Serial.println("in state0");
+        //if no start message recieved, do nothig
+        static bool ledSignaled = false;
+        if (botNum == 1) {
+            if (!ledSignaled) {
+                ledSignal();
+                ledSignaled = true;
+            }
+            digitalWrite(IR_LED_PIN, 1);
+
             s->isTransition = false;
 
             if (s->wallDetected) {
@@ -586,7 +318,27 @@ void state0(State *s) {
                 change_state(s);
                 return;
             }
+
             driveStraight(s);
+        }
+        else {
+            if(bot2_startmessage_received) {
+                digitalWrite(IR_LED_PIN, 1);
+                if (!ledSignaled) {
+                    ledSignal();
+                    ledSignaled = true;
+                }
+                Serial.println("in state0");
+                s->isTransition = false;
+
+                if (s->wallDetected) {
+                    Serial.println("Wall detected in state 0");
+                    stopMotors();
+                    change_state(s);
+                    return;
+                }
+                driveStraight(s);
+            }
         }
     }
 }
@@ -646,11 +398,16 @@ void state2(State *s)
 // follow wavy lane until wall detected
 void state3(State *s)
 {
+    if (!wavy_following_started) {
+        wavy_following_started = true;
+        time_since_wavy_following_start = millis();
+    }
     String lane_color;
     float turnAngle;
     
     if (!isPartnerDemo) {
         //botnum 2 means you're following the red line
+
         if(botNum == 2) {
             lane_color = "Red";
             turnAngle = -70.0;
@@ -670,8 +427,46 @@ void state3(State *s)
         lane_following_loop(wavyColor);
     }
     else {
-        if(!bot2_redlanefound_sent) {
-            transmitMessage(BOT1_SWITCH_TO_5);
+        if (botNum == 1) {
+            if(botNum == 1 && !bot1_bluelanefound_sent) {
+            bot1_bluelanefound_sent = transmitMessage(BOT2_SWITCH_TO_0);
+            }
+
+            if(millis() - time_since_wavy_following_start < 5000) {
+                digitalWrite(IR_LED_PIN, 0);
+            } else {
+                digitalWrite(IR_LED_PIN, 1);
+        }
+            if(botNum == 2) {
+                lane_color = "Red";
+                turnAngle = -70.0;
+            } else {
+                lane_color = "Blue";
+                turnAngle = 70.0;
+            }
+            s->isTransition = false;
+
+            if (s->wallDetected)
+            {
+                if(millis() - time_since_wavy_following_start > 5000) {
+                    turnToAngle(turnAngle);
+                    change_state(s);
+                    return;
+                }
+            }
+                
+            lane_following_loop(wavyColor);
+        }
+
+        else {
+            if(millis() - time_since_wavy_following_start < 5000) {
+            digitalWrite(IR_LED_PIN, 0);
+        } else {
+            digitalWrite(IR_LED_PIN, 1);
+        }
+
+        if(botNum == 2 && !bot2_redlanefound_sent) {
+            bot2_redlanefound_sent = transmitMessage(BOT1_SWITCH_TO_5);
         }
 
         //this ack check is only needed after we finish moving down the red
@@ -689,21 +484,30 @@ void state3(State *s)
 
         if (s->wallDetected)
         {
-            turnToAngle(turnAngle);
-            change_state(s);
-            return;
+            if(millis() - time_since_wavy_following_start > 5000) {
+                turnToAngle(turnAngle);
+                change_state(s);
+                return;
+            }
         }
             
         lane_following_loop(wavyColor);
-        //}
+        }
     }
-    
 }
 
 // move forward until yellow lane found
 // partner: wait for ACK first
 void state4(State *s)
 {
+    if (isPartnerDemo && botNum == 2 && !bot1_ack_received) {
+        stopMotors();
+        if (!bot2_redlanefound_sent) {
+            bot2_redlanefound_sent = transmitMessage(BOT1_SWITCH_TO_5);
+        }
+        return;
+    }
+
     float turnAngle;
     if(botNum == 2) {
         turnAngle = -70.0;
@@ -749,24 +553,55 @@ void state5(State *s)
         lane_following_loop("Yellow");
     }
     else {
-        if(bot2_startyellow_received) {
-            driveForward(100);
-            float turnAngle;
-            if(botNum == 2) {
-                turnAngle = -90.0;
-            } else {
-                turnAngle = 90.0;
-            }
-            s->isTransition = false;
-
-            if (s->wallDetected)
-            {
-                turnToAngle(turnAngle);
-                change_state(s);
-                return;
+        if (botNum == 1) {
+            if (!bot1_startyellow_received) {
+                stopMotors();
             }
 
-            lane_following_loop("Yellow");
+            else {
+                if (!bot2_ack_received) {
+                    bot2_ack_received = transmitMessage("bot2-ack");
+                }
+                driveForward(100);
+                float turnAngle;
+                if(botNum == 2) {
+                    turnAngle = -90.0;
+                } else {
+                    turnAngle = 90.0;
+                }
+                s->isTransition = false;
+
+                if (s->wallDetected)
+                {
+                    turnToAngle(turnAngle);
+                    change_state(s);
+                    return;
+                }
+
+                lane_following_loop("Yellow");
+            }
+        }
+
+        else {
+            if(bot2_startyellow_received) {
+                driveForward(100);
+                float turnAngle;
+                if(botNum == 2) {
+                    turnAngle = -90.0;
+                } else {
+                    turnAngle = 90.0;
+                }
+                s->isTransition = false;
+
+                if (s->wallDetected)
+                {
+                    turnToAngle(turnAngle);
+                    change_state(s);
+                    return;
+                }
+
+                lane_following_loop("Yellow");
+            }
         }
     }
 }
@@ -787,21 +622,49 @@ void state6(State *s)
     }
 
     else {
-        s->isTransition = false;
+        if (botNum == 1) {
+            s->isTransition = false;
 
-        if (s->wallDetected)
+            if (s->wallDetected)
+            {
+                driveStop();
+                if (!bot1_returned_sent) {
+                    bot1_returned_sent = transmitMessage("bot1-returned");
+                }
+
+                if (bot2_returned_sent && !bot1_has_acked_bot2_return) {
+                    ledSignal();
+                    bot1_has_acked_bot2_return = true;
+                }
+                return;
+            }
+
+            driveForward(100);
+
+        }
+
+        else {
+            s->isTransition = false;
+        static bool isHome = false;
+
+        if (s->wallDetected && !isHome)
         {
+            isHome = true;
             driveStop();
+            ledSignal();
+        }
+
+        if (isHome) {
+            driveStop();
+            if (botNum == 2 && !bot2_returned_sent) {
+                bot2_returned_sent = transmitMessage(BOT2_RETURNED);
+            }
             return;
         }
 
         driveForward(100);
         //if we hit a wall, we're back at the start. send a message that we 
         //got there.
-        if(s->wallDetected) {
-            if (!bot2_returned_sent) {
-                transmitMessage(BOT2_RETURNED);
-            }
         }
     }
 }
