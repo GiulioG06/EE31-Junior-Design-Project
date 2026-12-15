@@ -373,7 +373,7 @@ void state2(State *s)
     if(botNum == 2) {
         lane_color = "Red";
         turnAngle = -90.0;
-        this_delay = 500;
+        this_delay = 700;
     } else {
         lane_color = "Blue";
         turnAngle = 90.0;
@@ -392,7 +392,7 @@ void state2(State *s)
     }
 
     //driveStraight(s);
-    driveForward(92);
+    driveForward(95);
 }
 
 // follow wavy lane until wall detected
