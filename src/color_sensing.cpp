@@ -13,6 +13,8 @@
 
 #include "color_sensing.h"
 
+int time_since_last_black = 0;
+
 void setup_color_sensing()
 {
     Serial.println("Color Sensing Setup...");
@@ -30,13 +32,24 @@ void setup_color_sensing()
 
 void loop_color_sensing(String* colors)
 {
+    //if youre preivous color was BLACK for both sensors, add a deadtime
+    //check if at least a certain time has passed since this deadtime
+    //before sampling again.
+    if((colors[0] == colors[1]) && (colors[1] == "Black")) {
+        time_since_last_black = millis();
+    }
+
     for (int ii = 0; ii < NUM_SENSORS; ii++)
     {
         int led_readings[NUM_SENSOR_LEDS+1];
         read_sensor(ii, led_readings);
-        colors[ii] = determine_color(led_readings, ii);
 
-         //print_results(ii, led_readings, colors[ii]);
+        //only update color if you're outside the black lockout time.
+        if(millis() - time_since_last_black > 20) {
+            colors[ii] = determine_color(led_readings, ii);
+        }
+
+         print_results(ii, led_readings, colors[ii]);
     }
 
     // indicate color sensing result with the LEDs
