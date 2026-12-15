@@ -78,6 +78,7 @@
 #define BOT1_SWITCH_TO_5 "bot2-red-lane-found"
 #define BOT2_SWITCH_TO_0 "bot1-blue-lane-found"
 #define BOT2_SWITCH_TO_6 "bot1-returned"
+#define BOT2_RETURNED "bot2-returned"
 
 #define BOT1_ACK "bot1-ack"
 #define BOT2_ACK "bot2-ack"
