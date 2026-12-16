@@ -35,22 +35,42 @@ void loop_color_sensing(String* colors)
     //if youre preivous color was BLACK for both sensors, add a deadtime
     //check if at least a certain time has passed since this deadtime
     //before sampling again.
-    if((colors[0] == colors[1]) && (colors[1] == "Black")) {
-        time_since_last_black = millis();
-    }
+    // if((colors[0] == colors[1]) && (colors[1] == "Black")) {
+    //     time_since_last_black = millis();
+    // }
 
+    //read sensors
+    //create temp variables for each sensors color without putting them into
+    //real color
+    String tempColors[2];
+    tempColors[0] == "Purple";
+    tempColors[1] == "Pink";
     for (int ii = 0; ii < NUM_SENSORS; ii++)
     {
         int led_readings[NUM_SENSOR_LEDS+1];
         read_sensor(ii, led_readings);
-
-        //only update color if you're outside the black lockout time.
-        if(millis() - time_since_last_black > 20) {
-            colors[ii] = determine_color(led_readings, ii);
-        }
-
+        tempColors[ii] = determine_color(led_readings, ii);
+        Serial.println("temp 0 = " + tempColors[0]);
+        Serial.println("temp 1 = " + tempColors[1]);
          //print_results(ii, led_readings, colors[ii]);
     }
+
+    //check if both are black. if so, update lock count and put in new values
+    if((tempColors[0] == tempColors[1]) && (tempColors[0] == "Black")) {
+        colors[0] = tempColors[0];
+        colors[1] = tempColors[1];
+        time_since_last_black = millis();
+        //prev 20
+    } else if (millis() - time_since_last_black > 150) {
+        colors[0] = tempColors[0];
+        colors[1] = tempColors[1];
+    }
+
+
+    // //only update color if you're outside the black lockout time.
+    //     if(millis() - time_since_last_black > 50) {
+    //         colors[ii] = determine_color(led_readings, ii);
+    //     }
 
     // indicate color sensing result with the LEDs
     // currently, only indicates color when both sensors agree -- we don't
@@ -138,7 +158,10 @@ String determine_color(int* led_readings, int which_sensor)
             color = "Blue";
         }
         //else if (red_reading > 175  && (red_reading > green_reading))
-        else if ((red_reading > 140) && (red_reading < 500) && (green_reading < 250))
+        //from prev commit
+        //else if ((red_reading > 140) && (red_reading < 500) && (green_reading < 250))
+        //trial
+        else if ((red_reading > 100) && (red_reading < 500) && (green_reading < 250))
         {
             color = "Red";
         }
@@ -160,7 +183,10 @@ String determine_color(int* led_readings, int which_sensor)
         {
             color = "Blue";
         }
-        else if ((red_reading > 400) && (red_reading > green_reading) && (blue_reading < 1000))
+        //prev commit
+        //else if ((red_reading > 400) && (red_reading > green_reading) && (blue_reading < 1000))
+        //current
+        else if ((red_reading > 300) && (red_reading > green_reading) && (blue_reading < 1000))
         {
             color = "Red";
         }
