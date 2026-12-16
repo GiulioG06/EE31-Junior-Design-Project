@@ -44,12 +44,12 @@ void lane_following_loop(String lane_color) {
 
     //If we don't detect a color on one side, turn towards that color
     if ((colors[0] != lane_color) && (colors[1] == lane_color) ) {
-        steerLeft(90, 50);
+        steerLeft(95, 45);
         // steerLeft(75, 25);  // when5V into motors -- 125, 50
         //driveForward(150);
         Serial.println("turning left");
     } else if ((colors[1] != lane_color) && (colors[0] == lane_color)) {
-        steerRight(90, 50);
+        steerRight(95, 45);
         // steerRight(75, 25); // when5V into motors -- 125, 50
         //driveForward(150);
         Serial.println("turning right");

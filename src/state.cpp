@@ -348,12 +348,20 @@ void state0(State *s) {
 // same for both solo demos
 void state1(State *s)
 {
+    float turnAngle;
+
+    if(botNum == 2) {
+        turnAngle = 180.0;
+    } else {
+        turnAngle = -180.0;
+    }
+
     if (s->isTransition)
     {
         s->wallDetected = false;
         Serial.println("Transitioning to state 1");
         Serial.println("Spinning 180 degrees");
-        turnToAngle(180.0);
+        turnToAngle(turnAngle);
     }
     s->isTransition = false;
     change_state(s);
@@ -510,7 +518,7 @@ void state4(State *s)
 
     float turnAngle;
     if(botNum == 2) {
-        turnAngle = -70.0;
+        turnAngle = -80.0;
     } else {
         turnAngle = 110.0;
     }

@@ -40,7 +40,7 @@ bool collision_avoidance_loop()
     //Serial.println(adcReading);
 
     // determine 
-    bool collisionDetected = adcReading >= 2000;
+    bool collisionDetected = adcReading >= 1800; // we keep hiting blues clues so lowering this so help that
     digitalWrite(IR_INDICATOR_PIN, collisionDetected);
     return collisionDetected;
 }

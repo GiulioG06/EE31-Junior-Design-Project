@@ -45,7 +45,7 @@ void loop_color_sensing(String* colors)
         read_sensor(ii, led_readings);
 
         //only update color if you're outside the black lockout time.
-        if(millis() - time_since_last_black > 50) {
+        if(millis() - time_since_last_black > 20) {
             colors[ii] = determine_color(led_readings, ii);
         }
 
