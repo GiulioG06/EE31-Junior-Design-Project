@@ -113,12 +113,6 @@ void webSocketEvent(WStype_t type, uint8_t* payload, size_t length)
                         //state.nextState = state_functions[state.currentState];
 
                     }
-
-                    if (message.indexOf(BOT2_RETURNED) >= 0)
-                    {
-                        transmitMessage(BOT1_ACK);
-
-                    }
                 }
                 else
                 {
